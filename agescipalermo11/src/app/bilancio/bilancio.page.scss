@@ -542,9 +542,14 @@
   padding: 20px;
   background: rgba($dark, .92);
 
+  // Lo scontrino sta tutto nello schermo: "100%" qui non basta (nella griglia l'altezza non è
+  // fissata e la foto usciva sotto, sul computer se ne vedeva solo l'inizio).
   img {
+    width: auto;
+    height: auto;
     max-width: 100%;
-    max-height: 100%;
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     border-radius: 12px;
     object-fit: contain;
   }
