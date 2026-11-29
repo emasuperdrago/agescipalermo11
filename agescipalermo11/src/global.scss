@@ -1,4 +1,3 @@
-@use 'sass:string';
 @use './theme/variables' as *;
 @import 'leaflet/dist/leaflet.css';
 
@@ -809,11 +808,6 @@ $notte: invert(1) hue-rotate(180deg) contrast(.85);
 // L'inverso esatto di $notte (si applica prima lui, poi quello della pagina).
 $giorno: contrast(1.176) hue-rotate(180deg) invert(1);
 
-// I riquadri: un velo scuro qui diventa, rovesciato, un grigio più chiaro dello sfondo; e un filo
-// scuro diventa un bordo chiaro. Così le forme si staccano dallo sfondo anche al buio.
-$riquadri: '.scheda, .riquadro, .campo, .post, .posto, .richiesta, .elenco, .canto, .iscriviti__scheda, .vuoto, .dove__voce, .riepilogo__voce, .aspetto, .guidoncino, .storia, .quota, .scheda-calendario, .tendina__pannello, .contatto, .allegato, .anteprima, .libretto, .bozze, .visitatore, .scorciatoia, .sezione, .risultati, .prossimo, .vetta__voce, .tesoriere, .griglia-giorni, .filtro__menu, .foglio__riquadro, .tonalita, .vecchia__riga, .scheda-profilo, .modifica-pagina, .modifica-storia, .segna';
-$controlli: '.aggiungi-capo, .altra, .anno, .aspetto__scelta, .azione, .barra-selezione__annulla, .bozza__apri, .bozza__elimina, .campo__azione, .cerca, .cerca__campo, .chip, .codice__ascolta, .colore, .colore-libretto__voce, .comandi__tasto, .contatto__link, .conteggio--liberi, .esporta, .evidenza, .file__icona, .filtro, .filtro__pulsante, .fine__ancora, .hashtag, .icona, .logout, .mappa-scelta__gps, .mostra-tutti, .pasticca, .proposta__modifica, .proposta__no, .prova, .pulsante, .pulsante--chiaro, .pulsante--no, .pulsante--secondario, .pulsante-foto, .quaderno__scarica, .rimuovi-foto, .ruolo, .scarica, .scelta, .scelta-branca, .scelta-etichetta, .scelta-sezione, .secondario, .spunta__casella, .squadriglia__tasto, .stato, .strumento, .tag, .tasto, .tipo, .tondo, .torna, .vedi-altro, .verso-archivio, .viste';
-
 html.notte {
   // I campi e le tendine del browser restano "chiari": rovesciati diventano scuri come il resto.
   color-scheme: light;
@@ -825,17 +819,42 @@ html.notte {
 
   ion-app { filter: $notte; }
 
-  // Lo sfondo delle pagine tutto uguale (bianco qui, il grigio più scuro al buio): i riquadri,
-  // più chiari, ci si staccano sopra.
-  ion-content { --background: #FFFFFF !important; }
+  // I colori qui sotto sono quelli "di giorno" che, rovesciati, diventano la notte del sito:
+  // un blu-viola scuro, non grigio e non nero. I ruoli li dà services/tema.ts guardando lo
+  // sfondo di ogni elemento. Tre gradini ben distinti: pagina, riquadro, riquadro dentro un
+  // riquadro (o chip); i campi da scrivere sono un pozzo più scuro del riquadro.
+  ion-content { --background: #FAF7FF !important; }           // → #1A181E circa
 
-  :is(#{string.unquote($riquadri)}) {
-    box-shadow: inset 0 0 0 1px rgba(#000, .2), inset 0 0 0 999px rgba(#000, .09) !important;
+  .notte-carta {                                               // → #252235 circa
+    background-color: #EDE8FF !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .1) !important;
   }
 
-  :is(#{string.unquote($controlli)}) {
-    box-shadow: inset 0 0 0 1px rgba(#000, .24) !important;
+  .notte-rialzo {                                              // → #312C47 circa
+    background-color: #DDD6F8 !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .1) !important;
   }
+
+  // Dentro un rialzo (es. la scelta attiva in un selettore): un gradino ancora più chiaro.
+  .notte-alto {                                                // → #403A5C circa
+    background-color: #CBC3EF !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .12) !important;
+  }
+
+  .notte-pozzo {                                               // → #131313 circa
+    background-color: #FFFFFF !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .18) !important;
+  }
+
+  // Il contorno di quello che è selezionato (blu del browser, rovesciato sarebbe arancione): viola chiaro.
+  :focus, :focus-visible { outline-color: #5F40B4; }
+
+  // I testi colorati: la stessa tinta, ma chiara (la calcola services/tema.ts).
+  .notte-testo { color: var(--notte-testo) !important; }
+
+  // I colori del gruppo (pulsanti viola, branche, il giorno di oggi…) restano come di giorno.
+  .notte-vivo { filter: $giorno; }
+  .notte-vivo :is(img, video, iframe, canvas, picture) { filter: none; }
 
   // Rimesse come di giorno.
   img, video, iframe, canvas, picture,
@@ -850,16 +869,12 @@ html.notte {
     filter: none;
   }
 
-  :is(.copertina, .eroe) :is(#{string.unquote($riquadri)}, #{string.unquote($controlli)}) { box-shadow: none !important; }
   // Il filtro che rimette la testata come di giorno la fa disegnare sopra a quello che le si
   // appoggia (ricerca, riquadri, foto profilo): quello che viene dopo va riportato davanti.
   .copertina ~ :is(.corpo, .foglio, .intestazione, .articolo__figura) {
     position: relative;
     z-index: 1;
   }
-
-  // Nella home "filtro" è il contenitore squadrato del pulsante: il bordo va solo al pulsante.
-  .home .filtro { box-shadow: none !important; }
 
   // La mappa resta rovesciata: diventa una cartina scura, più riposante al buio.
   .leaflet-tile { filter: none; }
