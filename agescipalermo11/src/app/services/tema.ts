@@ -106,6 +106,7 @@ export class TemaService {
   readonly notte = signal(false);
 
   private schermoScuro = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+  private avviato = false;
   private osservatore?: MutationObserver;
   private daGuardare = new Set<Element>();
   private inAttesa = false;
@@ -113,8 +114,13 @@ export class TemaService {
   /** Una volta sola, all'avvio del sito. */
   avvia() {
     this.applica();
-    // Con "Come il telefono", si segue il telefono anche mentre il sito è aperto.
-    this.schermoScuro?.addEventListener?.('change', () => this.applica());
+    // Con "Come il dispositivo", lo si segue anche mentre il sito è aperto (i Safari vecchi
+    // conoscono solo addListener). E, per sicurezza, si ricontrolla tornando sul sito: alcuni
+    // telefoni cambiano modalità mentre l'app è in secondo piano senza avvisare.
+    const cambiato = () => this.applica();
+    if (this.schermoScuro?.addEventListener) this.schermoScuro.addEventListener('change', cambiato);
+    else this.schermoScuro?.addListener?.(cambiato);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applica(); });
   }
 
   scegli(tema: Tema) {
@@ -123,9 +129,14 @@ export class TemaService {
     this.applica();
   }
 
-  /** Il pulsante della luna: notte se adesso è giorno, giorno se è notte. */
+  /**
+   * Il pulsante della luna: notte se adesso è giorno, giorno se è notte. Se così si torna a come
+   * è impostato il dispositivo, il sito ricomincia a seguirlo (e cambia con lui).
+   */
   alterna() {
-    this.scegli(this.notte() ? 'chiaro' : 'scuro');
+    const voluta: Tema = this.notte() ? 'chiaro' : 'scuro';
+    const delDispositivo: Tema = this.schermoScuro?.matches ? 'scuro' : 'chiaro';
+    this.scegli(voluta === delDispositivo ? 'auto' : voluta);
   }
 
   private leggi(): Tema {
@@ -133,11 +144,14 @@ export class TemaService {
       const salvato = localStorage.getItem(CHIAVE);
       if (salvato === 'chiaro' || salvato === 'scuro' || salvato === 'auto') return salvato;
     } catch { /* browser senza memoria */ }
-    return 'chiaro';
+    // Finché non si sceglie, il sito fa come il telefono (o il computer): chiaro o scuro.
+    return 'auto';
   }
 
   private applica() {
     const notte = this.scelta() === 'scuro' || (this.scelta() === 'auto' && !!this.schermoScuro?.matches);
+    if (notte === this.notte() && document.documentElement.classList.contains('notte') === notte && this.avviato) return;
+    this.avviato = true;
     this.notte.set(notte);
     document.documentElement.classList.toggle('notte', notte);
     this.accendiNotte(notte);
@@ -192,9 +206,15 @@ export class TemaService {
     this.inAttesa = true;
     requestAnimationFrame(() => {
       this.inAttesa = false;
-      const elementi = [...this.daGuardare];
+      const elementi = [...this.daGuardare].filter(el => el.isConnected);
       this.daGuardare.clear();
-      for (const el of elementi) if (el.isConnected) this.scorri(el);
+      // Chi sta dentro un altro elemento da guardare lo guarda già il giro di quello: una volta sola.
+      const insieme = new Set(elementi);
+      for (const el of elementi) {
+        let sopra = el.parentElement, dentro = false;
+        while (sopra && !dentro) { dentro = insieme.has(sopra); sopra = sopra.parentElement; }
+        if (!dentro) this.scorri(el);
+      }
       // Le classi messe qui non vanno riguardate.
       this.osservatore?.takeRecords();
     });
@@ -216,14 +236,33 @@ export class TemaService {
     // Solo il sito: le sorprese (quiz, giochi) stanno fuori dal filtro della notte e restano come di giorno.
     if (!el.closest('ion-app')) return;
     if (NON_CLASSIFICARE.has(el.tagName) || el.matches('img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .foto')) return;
-    el.classList.remove(...CLASSI);
-    (el as HTMLElement).style.removeProperty('--notte-testo');
+    const stileInLinea = (el as HTMLElement).style;
+    const classiPrima = CLASSI.filter(c => el.classList.contains(c));
+    const testoPrima = stileInLinea.getPropertyValue('--notte-testo');
+    // Per leggere i colori "veri" si tolgono un attimo quelli della notte. Le animazioni si spengono
+    // mentre lo si fa: altrimenti un riquadro con l'animazione sul colore partirebbe verso il bianco
+    // e tornerebbe indietro, e si vedrebbe lampeggiare.
+    const transizione = [stileInLinea.getPropertyValue('transition'), stileInLinea.getPropertyPriority('transition')];
+    stileInLinea.setProperty('transition', 'none', 'important');
+    el.classList.remove(...classiPrima);
+    if (testoPrima) stileInLinea.removeProperty('--notte-testo');
+
     const ruolo = this.ruolo(el);
-    if (ruolo) el.classList.add(ruolo);
+    const classi: Classe[] = ruolo ? [ruolo] : [];
+    let testo = '';
     if (ruolo !== 'notte-vivo') {
-      this.coloraTesto(el);
-      if (this.bordoChiaro(el)) el.classList.add('notte-bordo');
+      testo = this.testoColorato(el);
+      if (testo) classi.push('notte-testo');
+      if (this.bordoChiaro(el)) classi.push('notte-bordo');
     }
+
+    el.classList.add(...classi);
+    if (testo) stileInLinea.setProperty('--notte-testo', testo);
+    // Il colore si fissa adesso, ancora senza animazioni; poi le animazioni tornano com'erano.
+    getComputedStyle(el).backgroundColor;
+    if (transizione[0]) stileInLinea.setProperty('transition', transizione[0], transizione[1]);
+    else stileInLinea.removeProperty('transition');
+    if (!stileInLinea.length) el.removeAttribute('style');
   }
 
   /**
@@ -240,15 +279,14 @@ export class TemaService {
     return false;
   }
 
-  /** Il testo colorato scritto proprio qui (non quello ereditato) prende la sua tinta chiara. */
-  private coloraTesto(el: Element) {
+  /** Il testo colorato scritto proprio qui (non quello ereditato): la sua tinta chiara, o ''. */
+  private testoColorato(el: Element): string {
     const colore = getComputedStyle(el).color;
     const padre = el.parentElement;
-    if (padre && !padre.classList.contains('notte-testo') && getComputedStyle(padre).color === colore) return;
+    if (padre && !padre.classList.contains('notte-testo') && getComputedStyle(padre).color === colore) return '';
     const c = leggiColore(colore);
-    if (!c || c.a < .5 || saturazione(c) < .25) return;
-    (el as HTMLElement).style.setProperty('--notte-testo', testoDiNotte(c));
-    el.classList.add('notte-testo');
+    if (!c || c.a < .5 || saturazione(c) < .25) return '';
+    return testoDiNotte(c);
   }
 
   private ruolo(el: Element): Classe | null {

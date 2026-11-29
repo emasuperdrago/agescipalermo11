@@ -8,6 +8,15 @@
   <base href="/" />
 
   <meta name="color-scheme" content="light dark" />
+  <!-- La notte si accende subito, prima che parta il sito: niente lampo bianco su un telefono scuro.
+       Stessa regola di services/tema.ts (scelta salvata, altrimenti come il dispositivo). -->
+  <script>
+    try {
+      var t = localStorage.getItem('temaSito') || 'auto';
+      if (t === 'scuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.classList.add('notte');
+    } catch (e) { /* senza memoria: resta chiaro, poi decide il sito */ }
+  </script>
   <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />

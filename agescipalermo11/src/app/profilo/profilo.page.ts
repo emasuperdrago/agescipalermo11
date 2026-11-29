@@ -47,7 +47,7 @@ export class ProfiloPage implements OnInit {
   readonly temi: { valore: Tema; nome: string; icona: string }[] = [
     { valore: 'chiaro', nome: 'Giorno', icona: sunnyOutline },
     { valore: 'scuro', nome: 'Notte', icona: moonOutline },
-    { valore: 'auto', nome: 'Come il telefono', icona: phonePortraitOutline },
+    { valore: 'auto', nome: 'Come il dispositivo', icona: phonePortraitOutline },
   ];
 
   utente: Utente | null = null;
