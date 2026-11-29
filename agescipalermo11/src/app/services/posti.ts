@@ -63,7 +63,7 @@ export function iconaBandierina(branca: BrancaPosto, selezionata = false): L.Div
     className: `bandierina bandierina--${branca}${selezionata ? ' bandierina--selezionata' : ''}`,
     html: `<svg viewBox="0 0 34 42" width="${larghezza}" height="${altezza}" aria-hidden="true">
       <ellipse cx="7" cy="40" rx="5" ry="2" fill="rgba(15,23,42,.25)"/>
-      <rect x="5.5" y="3" width="3" height="37" rx="1.5" fill="#0F172A"/>
+      <rect class="bandierina__asta" x="5.5" y="3" width="3" height="37" rx="1.5" fill="#0F172A"/>
       <path d="M8.5 4 H31 L25 12.5 L31 21 H8.5 Z" fill="${colore}" stroke="${contorno}" stroke-width="2" stroke-linejoin="round"/>
       <circle cx="7" cy="3.5" r="3" fill="${colore}" stroke="${contorno}" stroke-width="1.5"/>
     </svg>`,

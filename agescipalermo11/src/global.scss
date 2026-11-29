@@ -827,24 +827,30 @@ html.notte {
 
   .notte-carta {                                               // → #252235 circa
     background-color: #EDE8FF !important;
-    box-shadow: inset 0 0 0 1px rgba(#2E1850, .1) !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .24) !important;
   }
 
   .notte-rialzo {                                              // → #312C47 circa
     background-color: #DDD6F8 !important;
-    box-shadow: inset 0 0 0 1px rgba(#2E1850, .1) !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .24) !important;
   }
 
   // Dentro un rialzo (es. la scelta attiva in un selettore): un gradino ancora più chiaro.
   .notte-alto {                                                // → #403A5C circa
     background-color: #CBC3EF !important;
-    box-shadow: inset 0 0 0 1px rgba(#2E1850, .12) !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .26) !important;
   }
 
   .notte-pozzo {                                               // → #131313 circa
     background-color: #FFFFFF !important;
-    box-shadow: inset 0 0 0 1px rgba(#2E1850, .18) !important;
+    box-shadow: inset 0 0 0 1px rgba(#2E1850, .34) !important;
   }
+
+  // I bordi grigio chiarissimi (tabelle, caselle da spuntare…): di notte un lilla che si vede.
+  .notte-bordo { border-color: #ADA5D4 !important; }
+
+  // Gli eventi del calendario: lilla scuro, ben distinti dagli altri riquadri.
+  :is(.evento, .prossimo).notte-carta { background-color: #D9C8FF !important; }
 
   // Il contorno di quello che è selezionato (blu del browser, rovesciato sarebbe arancione): viola chiaro.
   :focus, :focus-visible { outline-color: #5F40B4; }
@@ -854,20 +860,26 @@ html.notte {
 
   // I colori del gruppo (pulsanti viola, branche, il giorno di oggi…) restano come di giorno.
   .notte-vivo { filter: $giorno; }
-  .notte-vivo :is(img, video, iframe, canvas, picture) { filter: none; }
 
-  // Rimesse come di giorno.
-  img, video, iframe, canvas, picture,
-  .copertina, .eroe, .foto, .eroe__scatto,
-  .leaflet-marker-pane, .leaflet-popup-pane {
-    filter: $giorno;
+  // Rimesse come di giorno (con !important: qualche pagina dà alle sue immagini un filtro suo,
+  // es. l'ombra dei distintivi, che altrimenti le lascerebbe in negativo).
+  :is(img, video, iframe, canvas, picture, .copertina, .eroe, .foto, .eroe__scatto,
+      .leaflet-marker-pane, .leaflet-popup-pane) {
+    filter: $giorno !important;
   }
 
-  // Dentro a quelle rimesse come di giorno, le foto sono già dritte e i pulsanti restano come di giorno.
-  :is(.copertina, .eroe) :is(img, video, iframe, canvas, picture, .eroe__scatto, .foto),
-  .leaflet-marker-pane img, .leaflet-popup-pane img {
-    filter: none;
+  // Dentro a quelle già rimesse come di giorno (anche la foto dentro <picture>, es. il murales di
+  // Marco) non si rimette una seconda volta: tornerebbe in negativo.
+  :is(picture, .copertina, .eroe, .foto, .eroe__scatto, .notte-vivo, .leaflet-marker-pane, .leaflet-popup-pane)
+    :is(img, video, iframe, canvas, picture, .foto, .eroe__scatto) {
+    filter: none !important;
   }
+
+  // L'asta della bandierina sulla mappa: chiara, sul fondo scuro della cartina.
+  .bandierina__asta { fill: #CBD5E1; }
+
+  // Il quiz del morse (resta chiaro anche di notte): punti e linee neri, ben visibili.
+  app-quiz-nodi .segno { background: #1E1B2E; }
 
   // Il filtro che rimette la testata come di giorno la fa disegnare sopra a quello che le si
   // appoggia (ricerca, riquadri, foto profilo): quello che viene dopo va riportato davanti.
@@ -877,7 +889,7 @@ html.notte {
   }
 
   // La mappa resta rovesciata: diventa una cartina scura, più riposante al buio.
-  .leaflet-tile { filter: none; }
+  .leaflet-tile { filter: none !important; }
 
   // Gli anni '80 hanno già il loro filtro su tutta l'app: si sommano.
   body.anni-80 ion-app {

@@ -6,7 +6,8 @@ export async function preparaImmagine(file: File, opzioni: { latoMax: number; qu
   if (!file.type.startsWith('image/')) throw new Error('Il file scelto non è un\'immagine.');
   let immagine: ImageBitmap;
   try {
-    immagine = await createImageBitmap(file);
+    // Le foto del telefono vanno girate come dice la foto stessa (EXIF), non come sono salvate.
+    immagine = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
     throw new Error('Impossibile leggere questa immagine: prova con una foto JPG o PNG.');
   }

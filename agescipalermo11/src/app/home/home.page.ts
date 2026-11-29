@@ -75,7 +75,6 @@ const MENU: MenuTendina[] = [
     voci: [
       { etichetta: 'I nostri capi', link: '/capi' },
       { etichetta: 'PEG', link: '/peg' },
-      { etichetta: 'Staff e capi gruppo', link: '/capi-gruppo', ruoli: ['admin'] },
       { etichetta: 'Codici censimento', link: '/gestione-censiti', ruoli: ['capo', 'admin'] },
     ],
   },

@@ -125,11 +125,6 @@ export const routes: Routes = [
     path: 'peg',
     loadComponent: () => import('./peg/peg.page').then(m => m.PegPage)
   },
-  {
-    path: 'capi-gruppo',
-    canActivate: [authGuard],
-    loadComponent: () => import('./capi-gruppo/capi-gruppo.page').then(m => m.CapiGruppoPage)
-  },
 
   {
     path: 'profilo',

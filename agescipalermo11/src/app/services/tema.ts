@@ -8,7 +8,7 @@ const CHIAVE = 'temaSito';
 const BARRA = { chiaro: '#FFFFFF', scuro: '#0E0B14' };
 
 /** Le classi che la notte mette sugli elementi (vedi "Modalità notte" in global.scss). */
-const CLASSI = ['notte-vivo', 'notte-carta', 'notte-rialzo', 'notte-alto', 'notte-pozzo', 'notte-testo'] as const;
+const CLASSI = ['notte-vivo', 'notte-carta', 'notte-rialzo', 'notte-alto', 'notte-pozzo', 'notte-testo', 'notte-bordo'] as const;
 type Classe = typeof CLASSI[number];
 
 /** Quello che non si guarda dentro: già rimesso come di giorno, o senza sfondo da sistemare. */
@@ -22,6 +22,19 @@ function leggiColore(testo: string): Rgba | null {
   if (!m) return null;
   const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
   return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+}
+
+/** Gli strati di un background-image ("a, b"): le virgole dentro le parentesi non dividono. */
+function strati(testo: string): string[] {
+  const fuori: string[] = [];
+  let profondita = 0, inizio = 0;
+  for (let i = 0; i < testo.length; i++) {
+    if (testo[i] === '(') profondita++;
+    else if (testo[i] === ')') profondita--;
+    else if (testo[i] === ',' && !profondita) { fuori.push(testo.slice(inizio, i)); inizio = i + 1; }
+  }
+  fuori.push(testo.slice(inizio));
+  return fuori.map(t => t.trim());
 }
 
 /** Quanto è "colorato" (0 = grigio) e quanto è chiaro (0 = nero, 1 = bianco). */
@@ -195,17 +208,36 @@ export class TemaService {
     });
     for (let el: Node | null = radice; el; el = giro.nextNode()) {
       // Dentro un elemento colorato si vede già tutto come di giorno: non si tocca niente.
-      if (el instanceof HTMLElement && !el.parentElement?.closest('.notte-vivo')) this.classifica(el);
+      if (el instanceof Element && !el.parentElement?.closest('.notte-vivo')) this.classifica(el);
     }
   }
 
   private classifica(el: Element) {
+    // Solo il sito: le sorprese (quiz, giochi) stanno fuori dal filtro della notte e restano come di giorno.
+    if (!el.closest('ion-app')) return;
     if (NON_CLASSIFICARE.has(el.tagName) || el.matches('img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .foto')) return;
     el.classList.remove(...CLASSI);
     (el as HTMLElement).style.removeProperty('--notte-testo');
     const ruolo = this.ruolo(el);
     if (ruolo) el.classList.add(ruolo);
-    if (ruolo !== 'notte-vivo') this.coloraTesto(el);
+    if (ruolo !== 'notte-vivo') {
+      this.coloraTesto(el);
+      if (this.bordoChiaro(el)) el.classList.add('notte-bordo');
+    }
+  }
+
+  /**
+   * Un bordo grigio chiarissimo (tabelle, caselle da spuntare, riquadri): rovesciato diventerebbe
+   * quasi nero e sul blu notte sparirebbe. Gli si dà un colore che di notte si vede.
+   */
+  private bordoChiaro(el: Element): boolean {
+    const stile = getComputedStyle(el);
+    for (const lato of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+      if (stile[`border${lato}Style`] === 'none' || parseFloat(stile[`border${lato}Width`]) < .5) continue;
+      const c = leggiColore(stile[`border${lato}Color`]);
+      if (c && c.a > .3 && luce(c) > .78 && saturazione(c) < .3) return true;
+    }
+    return false;
   }
 
   /** Il testo colorato scritto proprio qui (non quello ereditato) prende la sua tinta chiara. */
@@ -221,8 +253,14 @@ export class TemaService {
 
   private ruolo(el: Element): Classe | null {
     const stile = getComputedStyle(el);
-    if (stile.backgroundImage.includes('gradient')) {
-      const colori = [...stile.backgroundImage.matchAll(/rgba?\([^)]+\)/g)]
+    // Una sfumatura conta solo se copre l'elemento: una striscia sottile (es. il colore della branca
+    // sul bordo di un evento) non fa diventare colorato tutto il riquadro.
+    const misure = stile.backgroundSize.split(',');
+    const coprenti = strati(stile.backgroundImage)
+      .filter((strato, i) => strato.includes('gradient')
+        && /auto|cover|contain|100%/.test((misure[i] ?? misure[0] ?? 'auto').trim().split(' ')[0]));
+    for (const strato of coprenti) {
+      const colori = [...strato.matchAll(/rgba?\([^)]+\)/g)]
         .map(m => leggiColore(m[0])).filter((c): c is Rgba => !!c);
       if (colori.some(vivo)) return 'notte-vivo';
     }
