@@ -10,7 +10,7 @@ import { DatiProfilo, Utente } from '../../../types/models';
 
 export const MAX_NOME = 60;
 
-/** Pop-up "Modifica profilo": foto, nome e cognome. Si chiude restituendo l'utente aggiornato (role "salvato"). */
+/** Pop-up "Modifica profilo": foto, nome e cognome (e, per i ragazzi, la scuola). Si chiude restituendo l'utente aggiornato (role "salvato"). */
 @Component({
   selector: 'app-modifica-profilo',
   templateUrl: './modifica-profilo.component.html',
@@ -26,6 +26,8 @@ export class ModificaProfiloComponent implements OnInit {
 
   nome = '';
   cognome = '';
+  /** Solo per i ragazzi. */
+  scuola = '';
   /** Foto nuova scelta ora (data URL). */
   fotoNuova: string | null = null;
   /** true se l'utente ha chiesto di togliere la foto attuale. */
@@ -41,6 +43,11 @@ export class ModificaProfiloComponent implements OnInit {
     if (this.utente.ruolo === 'visitatore') return;
     this.nome = this.utente.nome;
     this.cognome = this.utente.cognome;
+    if (this.utente.ruolo === 'ragazzo') this.scuola = this.utente.scuola ?? '';
+  }
+
+  get ragazzo(): boolean {
+    return this.utente.ruolo === 'ragazzo';
   }
 
   /** Foto da mostrare nell'anteprima: la nuova, altrimenti quella attuale (se non rimossa). */
@@ -87,6 +94,7 @@ export class ModificaProfiloComponent implements OnInit {
     }
 
     const dati: DatiProfilo = { nome: this.nome.trim(), cognome: this.cognome.trim() };
+    if (this.ragazzo) dati.scuola = this.scuola.trim() || null;
     if (this.fotoNuova) dati.foto = this.fotoNuova;
     else if (this.fotoRimossa) dati.rimuovi_foto = true;
 

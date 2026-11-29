@@ -113,6 +113,12 @@
           }
         </fieldset>
 
+        <label class="campo">
+          <span class="etichetta">Scuola che frequenta *</span>
+          <input name="scuola" [(ngModel)]="dati.scuola" maxlength="120"
+                 placeholder="Es. I.C. Giovanni Verga" autocomplete="off" />
+        </label>
+
         <!-- Catechismo: si spunta se lo frequenta, poi si sceglie l'anno. -->
         <div class="campo">
           <label class="spunta" [class.spunta--attiva]="frequentaCatechismo">

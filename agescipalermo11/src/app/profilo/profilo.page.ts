@@ -7,7 +7,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   arrowBackOutline, idCardOutline, logOutOutline, mailOutline, moonOutline, pencilOutline, person, personOutline,
-  phonePortraitOutline, pricetagOutline, shieldCheckmarkOutline, sunnyOutline
+  phonePortraitOutline, pricetagOutline, schoolOutline, shieldCheckmarkOutline, sunnyOutline
 } from 'ionicons/icons';
 import { Tema, TemaService } from '../services/tema';
 import { AuthService } from '../services/auth';
@@ -145,6 +145,10 @@ export class ProfiloPage implements OnInit {
         icona: pricetagOutline,
         pallino: u.branca ?? 'gruppo',
       },
+      // La scuola la hanno solo i ragazzi: si cambia da "Modifica profilo".
+      ...(u.ruolo === 'ragazzo'
+        ? [{ etichetta: 'Scuola', valore: u.scuola || 'Non indicata', icona: schoolOutline }]
+        : []),
     ];
   }
 

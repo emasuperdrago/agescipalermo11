@@ -308,7 +308,7 @@
 
               <p class="richiesta__scuola">
                 <ion-icon [icon]="icone.scuola" aria-hidden="true"></ion-icon>
-                {{ nomeAnnoScolastico(r.anno_scolastico) }}
+                {{ nomeAnnoScolastico(r.anno_scolastico) }}@if (r.scuola) { · {{ r.scuola }} }
               </p>
 
               @if (r.genitori.length) {

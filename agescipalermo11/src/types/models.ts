@@ -38,6 +38,8 @@ export interface Admin extends UtenteCensito {
 
 export interface Ragazzo extends UtenteCensito {
   ruolo: 'ragazzo';
+  /** La scuola che frequenta: la cambia anche lui dal profilo. */
+  scuola?: string | null;
 }
 
 /** Nessun codice censimento e nessun dato salvato: solo visualizzazione dei contenuti. */
@@ -83,6 +85,8 @@ export interface DatiProfilo {
   foto?: string;
   /** true per togliere la foto attuale. */
   rimuovi_foto?: boolean;
+  /** Solo per i ragazzi: la loro scuola. */
+  scuola?: string | null;
 }
 
 /** Etichetta di un post: a quale branca (o a tutto il gruppo) si riferisce. */
@@ -450,6 +454,8 @@ export interface RichiestaIscrizione {
   data_nascita: string;
   /** null per le richieste arrivate prima che il modulo lo chiedesse. */
   comune_nascita: string | null;
+  /** null per le richieste arrivate prima che il modulo la chiedesse. */
+  scuola: string | null;
   anno_scolastico: AnnoScolastico;
   /** Calcolata dal server sull'anno scolastico: decide a quali capi arriva. */
   branca: Branca;
@@ -482,6 +488,7 @@ export interface DatiRichiestaIscrizione {
   genitore2_cognome: string;
   data_nascita: string;
   comune_nascita: string;
+  scuola: string;
   anno_scolastico: AnnoScolastico | '';
   telefono: string;
   email: string;
@@ -544,6 +551,7 @@ export interface RagazzoElenco {
   eta: number | null;
   data_nascita: string | null;
   comune_nascita: string | null;
+  scuola: string | null;
   branca: Branca | null;
   /** 1, 2, 3…: l'anno dentro la branca. */
   anno_branca: number | null;
@@ -594,6 +602,7 @@ export interface SchedaRagazzo {
     codice_censimento: number | null;
     data_nascita: string | null;
     comune_nascita: string | null;
+    scuola: string | null;
     eta: number | null;
     branca: Branca | null;
     tappa: string | null;
@@ -626,6 +635,7 @@ export interface DatiRagazzo {
   cognome: string;
   data_nascita: string | null;
   comune_nascita: string | null;
+  scuola: string | null;
   branca: Branca | null;
   anno_branca: number | null;
   telefono: string | null;

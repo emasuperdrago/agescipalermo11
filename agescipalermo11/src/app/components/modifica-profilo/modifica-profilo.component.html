@@ -53,6 +53,13 @@
       <input name="cognome" [(ngModel)]="cognome" [attr.maxlength]="maxNome" autocomplete="family-name" />
     </label>
 
+    @if (ragazzo) {
+      <label class="campo">
+        <span class="etichetta">Scuola</span>
+        <input name="scuola" [(ngModel)]="scuola" maxlength="120" placeholder="Es. I.C. Giovanni Verga" autocomplete="off" />
+      </label>
+    }
+
     @if (errore) {
       <p class="errore" role="alert">{{ errore }}</p>
     }

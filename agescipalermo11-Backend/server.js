@@ -685,7 +685,9 @@ function utenteProprio(u) {
         gestore: gestore || undefined,
         // Gli admin (e chi gestisce il sito) provano gli easter egg dal profilo. Non dice a nessuno
         // chi è admin: lo sa solo lui, dai suoi dati; la scritta del ruolo resta quella di sempre.
-        provaSorprese: gestore || u.titolo_admin === 1 || undefined
+        provaSorprese: gestore || u.titolo_admin === 1 || undefined,
+        // La scuola: solo i ragazzi ce l'hanno (e la cambiano dal profilo).
+        scuola: u.ruolo === 'ragazzo' ? (u.scuola || null) : undefined,
     };
 }
 
@@ -1127,6 +1129,7 @@ app.get('/api/utenti/me', verificaUtenteCensito, (req, res) => {
 
 // Modifica di nome, cognome e foto profilo. foto: data URL per aggiungerla o cambiarla;
 // rimuovi_foto: true per toglierla; se nessuno dei due, la foto resta com'è.
+// I ragazzi cambiano anche la loro scuola (se `scuola` non c'è, resta com'è).
 app.put('/api/utenti/me', verificaUtenteCensito, (req, res) => {
     const body = req.body || {};
     const nome = testo(body.nome);
@@ -1141,14 +1144,18 @@ app.put('/api/utenti/me', verificaUtenteCensito, (req, res) => {
         if (!fotoNuova) return res.status(400).json({ error: "Carica una foto JPG, PNG o WebP di massimo 5 MB." });
     }
     const rimuoviFoto = body.rimuovi_foto === true;
+    const cambiaScuola = body.scuola !== undefined;
+    const scuola = testo(body.scuola, MAX_SCUOLA) || null;
 
     db.get('SELECT * FROM utenti WHERE id = ?', [req.user.id], (err, utente) => {
         if (err) return erroreInterno(res, err);
         if (!utente) return res.status(404).json({ error: "Utente non trovato." });
+        // La scuola arriva già decifrata: se non cambia (o non è di un ragazzo) si ricifra quella di prima.
+        const scuolaDaSalvare = cripta(cambiaScuola && utente.ruolo === 'ragazzo' ? scuola : (utente.scuola || null));
 
         const salva = (percorsoFoto) => {
-            db.run('UPDATE utenti SET nome = ?, cognome = ?, foto = ? WHERE id = ?',
-                [nome, cognome, percorsoFoto, utente.id], (runErr) => {
+            db.run('UPDATE utenti SET nome = ?, cognome = ?, foto = ?, scuola = ? WHERE id = ?',
+                [nome, cognome, percorsoFoto, scuolaDaSalvare, utente.id], (runErr) => {
                     if (runErr) {
                         if (percorsoFoto && percorsoFoto !== utente.foto) eliminaFile(CARTELLA_FOTO_PROFILI, percorsoFoto);
                         return erroreInterno(res, runErr);
@@ -3984,6 +3991,8 @@ const MAX_NOTE_RICHIESTA = 1000;
 const MAX_NOME_RICHIESTA = 60;
 const MAX_INDIRIZZO = 200;
 const MAX_COMUNE = 80;
+// La scuola dei ragazzi, es. "I.C. Giuliana Saladino – scuola media".
+const MAX_SCUOLA = 120;
 
 // Il modulo è aperto a tutti: si accettano al massimo 5 richieste all'ora dallo stesso indirizzo,
 // così una pagina pubblica non può riempire il database.
@@ -4017,6 +4026,9 @@ function validaRichiestaIscrizione(body) {
     const anno = ANNI_PER_VALORE.get(testo(body.anno_scolastico, 30));
     if (!anno) return { errore: "Scegli l'anno scolastico che stai facendo." };
 
+    const scuola = testo(body.scuola, MAX_SCUOLA);
+    if (!scuola) return { errore: "Scrivi la scuola che frequenta." };
+
     const telefono = testo(body.telefono, 20);
     const email = testo(body.email, 120).toLowerCase();
     if (telefono && !/^[0-9+\s().-]{6,20}$/.test(telefono))
@@ -4048,7 +4060,7 @@ function validaRichiestaIscrizione(body) {
         dati: {
             genitore1_nome: genitore1Nome, genitore1_cognome: genitore1Cognome,
             genitore2_nome: genitore2Nome || null, genitore2_cognome: genitore2Cognome || null,
-            nome, cognome, data_nascita: dataNascita, comune_nascita: comuneNascita, anno_scolastico: anno.valore, branca: anno.branca,
+            nome, cognome, data_nascita: dataNascita, comune_nascita: comuneNascita, anno_scolastico: anno.valore, branca: anno.branca, scuola,
             telefono: telefono || null, email: email || null, note: testo(body.note, MAX_NOTE_RICHIESTA) || null,
             catechismo, indirizzo,
         }
@@ -4064,6 +4076,7 @@ function richiestaPubblica(r) {
         // null per le richieste arrivate prima che il modulo lo chiedesse.
         comune_nascita: r.comune_nascita || null,
         anno_scolastico: r.anno_scolastico,
+        scuola: r.scuola || null,
         branca: r.branca,
         telefono: r.telefono,
         email: r.email,
@@ -4131,14 +4144,14 @@ app.post('/api/richieste-iscrizione', async (req, res) => {
     try {
         await dbRun(`INSERT INTO richiesta_iscrizione (nome, cognome, data_nascita, anno_scolastico, branca,
                      telefono, email, note, genitore1_nome, genitore1_cognome, genitore2_nome, genitore2_cognome,
-                     catechismo, indirizzo, comune_nascita)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            // Data e comune di nascita, contatti, note, genitori, catechismo e indirizzo si salvano cifrati.
+                     catechismo, indirizzo, comune_nascita, scuola)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            // Data e comune di nascita, scuola, contatti, note, genitori, catechismo e indirizzo si salvano cifrati.
             [dati.nome, dati.cognome, cripta(dati.data_nascita), dati.anno_scolastico, dati.branca,
              cripta(dati.telefono), cripta(dati.email), cripta(dati.note), cripta(dati.genitore1_nome),
              cripta(dati.genitore1_cognome), cripta(dati.genitore2_nome), cripta(dati.genitore2_cognome),
              cripta(dati.catechismo === null ? null : String(dati.catechismo)), cripta(dati.indirizzo),
-             cripta(dati.comune_nascita)]);
+             cripta(dati.comune_nascita), cripta(dati.scuola)]);
         res.status(201).json({ message: "Richiesta inviata! I capi ti ricontattano presto.", branca: dati.branca });
         // Le email ai capi partono dopo aver risposto: chi compila il modulo non aspetta Gmail.
         avvisaCapiNuovaRichiesta(dati.branca).catch(err => console.error('❌ Avviso ai capi:', err.message));
@@ -4493,7 +4506,7 @@ async function elencoRagazzi(branca) {
     const anno = await annoCorrente();
     const dove = branca ? 'AND branca = ?' : '';
     const ragazzi = await dbAll(`SELECT id, codice_censimento, nome, cognome, eta, data_nascita, comune_nascita,
-                                        branca, anno_branca,
+                                        scuola, branca, anno_branca,
                                         telefono, email, tesoriere, (password IS NOT NULL)::int AS attivato,
                                         (SELECT COUNT(*) FROM scheda_allegato a WHERE a.rif_utente = utenti.id)::int
                                           AS allegati_scheda
@@ -4520,6 +4533,7 @@ async function elencoRagazzi(branca) {
             eta: etaDiOggi(r),
             data_nascita: r.data_nascita || null,
             comune_nascita: r.comune_nascita || null,
+            scuola: r.scuola || null,
             branca: r.branca,
             anno_branca: r.anno_branca,
             tappa: tappaDi(r.branca, r.anno_branca),
@@ -4586,6 +4600,7 @@ app.post('/api/ragazzi', verificaRuolo('capo', 'admin'), async (req, res) => {
             return res.status(400).json({ error: "La data di nascita va scritta come AAAA-MM-GG." });
 
         const comuneNascita = testo(body.comune_nascita, MAX_COMUNE) || null;
+        const scuola = testo(body.scuola, MAX_SCUOLA) || null;
 
         const { errore, codice } = await leggiCodiceLibero(body.codice_censimento);
         if (errore) return res.status(400).json({ error: errore });
@@ -4599,15 +4614,17 @@ app.post('/api/ragazzi', verificaRuolo('capo', 'admin'), async (req, res) => {
         const email = emailDaSalvare(testo(body.email, 120).toLowerCase() || null);
         const salvato = codiceDaSalvare(codice);
         const esito = await dbRun(`INSERT INTO utenti (codice_censimento, codice_impronta, nome, cognome,
-                                   data_nascita, comune_nascita, ruolo, branca, anno_branca, telefono, email,
+                                   data_nascita, comune_nascita, scuola, ruolo, branca, anno_branca, telefono, email,
                                    email_impronta)
-                                   VALUES (?, ?, ?, ?, ?, ?, 'ragazzo', ?, ?, ?, ?, ?)`,
+                                   VALUES (?, ?, ?, ?, ?, ?, ?, 'ragazzo', ?, ?, ?, ?, ?)`,
             [salvato.codice, salvato.impronta, nome, cognome, cripta(dataNascita || null), cripta(comuneNascita),
+             cripta(scuola),
              branca, anno,
              cripta(testo(body.telefono, 20) || null), email.email, email.impronta]);
         const nuovo = await dbGet(`SELECT * FROM utenti WHERE id = ?`, [esito.lastID]);
         await riempiSchedaDaRichiesta(nuovo).catch(err => console.error('❌ Scheda dalla richiesta:', err.message));
         res.status(201).json({ ragazzo: { ...utentePubblico(nuovo), comune_nascita: nuovo.comune_nascita || null,
+                                          scuola: nuovo.scuola || null,
                                           anno_branca: nuovo.anno_branca,
                                           tappa: tappaDi(nuovo.branca, nuovo.anno_branca), quote: [] } });
     } catch (err) {
@@ -4663,6 +4680,8 @@ app.put('/api/ragazzi/:id', verificaRuolo('capo', 'admin'), async (req, res) => 
             return res.status(400).json({ error: "La data di nascita va scritta come AAAA-MM-GG." });
 
         const comuneNascita = testo(body.comune_nascita, MAX_COMUNE) || null;
+        // Se la scuola non arriva, resta quella di prima.
+        const scuola = body.scuola === undefined ? (ragazzo.scuola || null) : (testo(body.scuola, MAX_SCUOLA) || null);
 
         // Il capo muove i ragazzi solo dentro la sua branca; il capogruppo può spostarli.
         const branca = BRANCHE.includes(body.branca) ? body.branca : ragazzo.branca;
@@ -4685,14 +4704,16 @@ app.put('/api/ragazzi/:id', verificaRuolo('capo', 'admin'), async (req, res) => 
         const email = emailDaSalvare(testo(body.email, 120).toLowerCase() || null);
         const salvato = codiceDaSalvare(codice);
         await dbRun(`UPDATE utenti SET codice_censimento = ?, codice_impronta = ?, nome = ?, cognome = ?,
-                     data_nascita = ?, comune_nascita = ?, branca = ?, anno_branca = ?, telefono = ?, email = ?,
-                     email_impronta = ?, tesoriere = ? WHERE id = ?`,
+                     data_nascita = ?, comune_nascita = ?, scuola = ?, branca = ?, anno_branca = ?, telefono = ?,
+                     email = ?, email_impronta = ?, tesoriere = ? WHERE id = ?`,
             [salvato.codice, salvato.impronta, nome, cognome, cripta(dataNascita || null), cripta(comuneNascita),
+             cripta(scuola),
              branca, anno,
              cripta(testo(body.telefono, 20) || null), email.email, email.impronta,
              tesoriere, ragazzo.id]);
         const aggiornato = await dbGet(`SELECT * FROM utenti WHERE id = ?`, [ragazzo.id]);
         res.json({ ragazzo: { ...utentePubblico(aggiornato), comune_nascita: aggiornato.comune_nascita || null,
+                              scuola: aggiornato.scuola || null,
                               anno_branca: aggiornato.anno_branca,
                               tappa: tappaDi(aggiornato.branca, aggiornato.anno_branca) } });
     } catch (err) {
@@ -4768,6 +4789,8 @@ async function riempiSchedaDaRichiesta(ragazzo, richieste = null) {
     if (richiesta.comune_nascita && !ragazzo.comune_nascita)
         await dbRun(`UPDATE utenti SET comune_nascita = ? WHERE id = ? AND comune_nascita IS NULL`,
             [cripta(richiesta.comune_nascita), ragazzo.id]);
+    if (richiesta.scuola && !ragazzo.scuola)
+        await dbRun(`UPDATE utenti SET scuola = ? WHERE id = ? AND scuola IS NULL`, [cripta(richiesta.scuola), ragazzo.id]);
 
     // Il contatto lasciato nel modulo è quasi sempre quello di un genitore.
     const daRichiesta = {
@@ -4846,6 +4869,7 @@ app.get('/api/ragazzi/:id/scheda', verificaRuolo('capo', 'admin'), async (req, r
                 id: ragazzo.id, nome: ragazzo.nome, cognome: ragazzo.cognome,
                 codice_censimento: ragazzo.codice_censimento, data_nascita: ragazzo.data_nascita || null,
                 comune_nascita: ragazzo.comune_nascita || null,
+                scuola: ragazzo.scuola || null,
                 eta: etaDiOggi(ragazzo), branca: ragazzo.branca, tappa: tappaDi(ragazzo.branca, ragazzo.anno_branca),
                 telefono: ragazzo.telefono, email: ragazzo.email,
             },
@@ -5006,7 +5030,7 @@ app.get('/api/ragazzi/csv', verificaRuolo('capo', 'admin'), async (req, res) => 
             return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
         };
         const euro = (n) => Number(n || 0).toFixed(2).replace('.', ',');
-        const intestazioni = ['Codice', 'Cognome', 'Nome', 'Data di nascita', 'Comune di nascita', 'Età', 'Branca', 'Anno',
+        const intestazioni = ['Codice', 'Cognome', 'Nome', 'Data di nascita', 'Comune di nascita', 'Scuola', 'Età', 'Branca', 'Anno',
             'Telefono', 'Email', 'Genitore', 'Telefono genitore', 'Indirizzo', ...attivita.map(a => `${a.nome} (${euro(a.importo)} a testa)`),
             'Totale dovuto', 'Totale versato', 'Resta da dare'];
 
@@ -5026,7 +5050,7 @@ app.get('/api/ragazzi/csv', verificaRuolo('capo', 'admin'), async (req, res) => 
             // Due genitori: "Mario Rossi / Anna Bianchi", coi telefoni nello stesso ordine.
             const scheda = schede.get(r.id);
             const genitori = genitoriDi(scheda);
-            return [r.codice_censimento, r.cognome, r.nome, r.data_nascita || '', r.comune_nascita || '', r.eta ?? '',
+            return [r.codice_censimento, r.cognome, r.nome, r.data_nascita || '', r.comune_nascita || '', r.scuola || '', r.eta ?? '',
                 r.branca || '', r.tappa || '', r.telefono || '', r.email || '',
                 genitori.map(g => g.nome || '?').join(' / '),
                 genitori.some(g => g.telefono) ? genitori.map(g => g.telefono || '-').join(' / ') : '',

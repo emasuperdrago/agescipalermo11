@@ -39,7 +39,7 @@ export class RichiestaIscrizionePage {
   readonly anniCatechismo = [1, 2, 3, 4, 5];
 
   dati: DatiRichiestaIscrizione = {
-    nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', telefono: '', email: '', note: '',
+    nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', scuola: '', telefono: '', email: '', note: '',
     genitore1_nome: '', genitore1_cognome: '', genitore2_nome: '', genitore2_cognome: '',
     catechismo: null, indirizzo: '',
   };
@@ -148,6 +148,10 @@ export class RichiestaIscrizionePage {
       this.errore = "Scegli l'anno scolastico che si sta facendo adesso.";
       return;
     }
+    if (!this.dati.scuola.trim()) {
+      this.errore = 'Scrivi la scuola che frequenta.';
+      return;
+    }
     if (!this.dati.genitore1_nome.trim() || !this.dati.genitore1_cognome.trim()) {
       this.errore = 'Scrivi nome e cognome di almeno un genitore.';
       return;
@@ -188,7 +192,7 @@ export class RichiestaIscrizionePage {
   /** Per mandare una seconda richiesta, es. un altro figlio. */
   nuovaRichiesta() {
     this.dati = {
-      nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', telefono: '', email: '', note: '',
+      nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', scuola: '', telefono: '', email: '', note: '',
       genitore1_nome: '', genitore1_cognome: '', genitore2_nome: '', genitore2_cognome: '',
       catechismo: null, indirizzo: '',
     };
