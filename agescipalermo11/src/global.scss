@@ -863,14 +863,16 @@ html.notte {
 
   // Rimesse come di giorno (con !important: qualche pagina dà alle sue immagini un filtro suo,
   // es. l'ombra dei distintivi, che altrimenti le lascerebbe in negativo).
-  :is(img, video, iframe, canvas, picture, .copertina, .eroe, .foto, .eroe__scatto,
+  // Solo dentro il sito (ion-app): le sorprese stanno fuori dal filtro e non vanno toccate
+  // (il gioco del lupetto, disegnato su una tela, finiva in negativo).
+  ion-app :is(img, video, iframe, canvas, picture, .copertina, .eroe, .foto, .eroe__scatto,
       .leaflet-marker-pane, .leaflet-popup-pane) {
     filter: $giorno !important;
   }
 
   // Dentro a quelle già rimesse come di giorno (anche la foto dentro <picture>, es. il murales di
   // Marco) non si rimette una seconda volta: tornerebbe in negativo.
-  :is(picture, .copertina, .eroe, .foto, .eroe__scatto, .notte-vivo, .leaflet-marker-pane, .leaflet-popup-pane)
+  ion-app :is(picture, .copertina, .eroe, .foto, .eroe__scatto, .notte-vivo, .leaflet-marker-pane, .leaflet-popup-pane)
     :is(img, video, iframe, canvas, picture, .foto, .eroe__scatto) {
     filter: none !important;
   }
@@ -889,7 +891,7 @@ html.notte {
   }
 
   // La mappa resta rovesciata: diventa una cartina scura, più riposante al buio.
-  .leaflet-tile { filter: none !important; }
+  ion-app .leaflet-tile { filter: none !important; }
 
   // Gli anni '80 hanno già il loro filtro su tutta l'app: si sommano.
   body.anni-80 ion-app {

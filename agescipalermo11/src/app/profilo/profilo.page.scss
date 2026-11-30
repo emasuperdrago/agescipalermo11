@@ -87,6 +87,8 @@ $colori-branca: (
 // Logout dei capi: in alto a destra, appena sotto la fascia colorata.
 .logout {
   position: absolute;
+  // Davanti a tutto: di notte la parte con la foto viene portata avanti e lo copriva (non si cliccava).
+  z-index: 2;
   top: 182px;
   right: 14px;
   display: inline-flex;

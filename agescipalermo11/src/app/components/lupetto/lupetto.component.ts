@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { SorpreseService } from '../../services/sorprese';
+import { TemaService } from '../../services/tema';
 
 /** Un ostacolo sul sentiero (o un uccello in volo, più avanti nel gioco). */
 interface Ostacolo { x: number; tipo: string; larghezza: number; altezza: number; inAria: boolean }
@@ -27,6 +28,12 @@ const CHIAVE_RECORD = 'lupettoRecord';
 })
 export class LupettoComponent implements AfterViewInit, OnDestroy {
   readonly sorprese = inject(SorpreseService);
+  /** Di notte il sentiero è di notte: cielo blu con stelle e luna, colori riposanti. */
+  private tema = inject(TemaService);
+  /** Le stelle del cielo di notte (ferme: sono lontane). */
+  private stelle = Array.from({ length: 34 }, () => ({
+    x: Math.random() * LARGHEZZA, y: 6 + Math.random() * (TERRENO - 70), r: .6 + Math.random() * 1.1,
+  }));
   private zone = inject(NgZone);
 
   @ViewChild('tela') private tela?: ElementRef<HTMLCanvasElement>;
@@ -174,24 +181,38 @@ export class LupettoComponent implements AfterViewInit, OnDestroy {
   private disegna() {
     const c = this.ctx;
     if (!c) return;
-    // Il cielo e il prato.
+    const notte = this.tema.notte();
+    // Il cielo e il prato (di notte: blu, con stelle e luna).
     const cielo = c.createLinearGradient(0, 0, 0, ALTEZZA);
-    cielo.addColorStop(0, '#CDE8F7');
-    cielo.addColorStop(1, '#F4FAF0');
+    cielo.addColorStop(0, notte ? '#141B33' : '#CDE8F7');
+    cielo.addColorStop(1, notte ? '#2C3557' : '#F4FAF0');
     c.fillStyle = cielo;
     c.fillRect(0, 0, LARGHEZZA, ALTEZZA);
     c.textAlign = 'center';
     c.textBaseline = 'bottom';
+    if (notte) {
+      c.fillStyle = '#F4EFD8';
+      for (const s of this.stelle) {
+        c.globalAlpha = .45 + .4 * Math.abs(Math.sin((this.passo + s.x) / 60));
+        c.beginPath();
+        c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalAlpha = .95;
+      c.font = '30px sans-serif';
+      c.fillText('🌙', LARGHEZZA - 54, 48);
+    }
     for (const s of this.sfondo) {
       c.font = `${s.misura}px sans-serif`;
-      c.globalAlpha = s.tipo === '☁️' ? .9 : .55;
+      // Di notte nuvole velate e alberi in ombra.
+      c.globalAlpha = s.tipo === '☁️' ? (notte ? .28 : .9) : (notte ? .4 : .55);
       c.fillText(s.tipo, s.x, s.tipo === '☁️' ? s.y + s.misura : s.y);
     }
     c.globalAlpha = 1;
-    c.fillStyle = '#8DBF6A';
+    c.fillStyle = notte ? '#2E4A38' : '#8DBF6A';
     c.fillRect(0, TERRENO - 2, LARGHEZZA, ALTEZZA - TERRENO + 2);
     // Il sentiero: trattini che scorrono.
-    c.fillStyle = '#B98A5A';
+    c.fillStyle = notte ? '#6E5A43' : '#B98A5A';
     for (let x = -(this.passo % 40); x < LARGHEZZA; x += 40) c.fillRect(x, TERRENO + 12, 22, 4);
 
     for (const o of this.ostacoli) {

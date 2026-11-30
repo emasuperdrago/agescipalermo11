@@ -133,6 +133,38 @@
   strong { color: $dark; font-variant-numeric: tabular-nums; }
 }
 
+// ---------- Di notte (vedi services/tema.ts) ----------
+// Il gioco sta fuori dal filtro della notte: qui i suoi colori notturni, senza bianchi che abbagliano.
+:host-context(html.notte) {
+  .lupetto { background: rgba(#05060C, .7); }
+
+  .scheda {
+    background: #1E1B2E;
+    box-shadow: 0 24px 60px rgba(#000, .5), inset 0 0 0 1px rgba(#C9B8F5, .14);
+
+    h2 { color: #ECE8F6; }
+  }
+
+  .chiudi { background: #2D2942; color: #CFC8E6; }
+
+  .avviso--senza { background: #3A3117; color: #F1D58A; }
+  .avviso--con { background: rgba(#4CAF50, .18); color: #9FE0A2; }
+
+  .messaggio {
+    background: rgba(#141B33, .55);
+
+    strong { color: #D6C6FF; }
+    small { color: #C9C3DD; }
+    &--fine strong { color: #FF8A80; }
+  }
+
+  .punteggio {
+    color: #A9A3C2;
+
+    strong { color: #ECE8F6; }
+  }
+}
+
 @keyframes entra {
   from { opacity: 0; }
   to { opacity: 1; }
