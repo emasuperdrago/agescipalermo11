@@ -73,8 +73,12 @@ export function iconaBandierina(branca: BrancaPosto, selezionata = false): L.Div
   });
 }
 
-/** Sfondo della mappa (OpenStreetMap): l'attribuzione è obbligatoria. */
+/**
+ * Sfondo della mappa (OpenStreetMap). La scritta "© OpenStreetMap" è obbligatoria (licenza
+ * delle cartine) e resta, piccola; "Leaflet" davanti invece non è richiesto e si toglie.
+ */
 export function aggiungiSfondoMappa(mappa: L.Map): L.TileLayer {
+  mappa.attributionControl?.setPrefix(false);
   return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
