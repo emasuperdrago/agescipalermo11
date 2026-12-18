@@ -143,6 +143,11 @@ export class GestioneRagazziPage implements OnInit {
     return ragazzo.quote.reduce((somma, q) => somma + q.versato, 0);
   }
 
+  /** Quanti ragazzi hanno pagato tutta la quota di un'attività (fra quelli che partecipano). */
+  pagati(attivita: AttivitaQuota): number {
+    return this.ragazzi.filter(r => this.statoQuota(r, attivita) === 'pagata').length;
+  }
+
   /** Quanti ragazzi partecipano a un'attività. */
   partecipanti(attivita: AttivitaQuota): number {
     return this.ragazzi.filter(r => this.quota(r, attivita).partecipa).length;

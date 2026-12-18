@@ -120,7 +120,14 @@
                   <th>Anno</th>
                   <th>Età</th>
                   @for (a of attivita; track a.id) {
-                    <th class="colonna-quota">{{ a.nome }}<small>{{ euro(a.importo) }} a testa</small></th>
+                    <th class="colonna-quota">
+                      {{ a.nome }}<small>{{ euro(a.importo) }} a testa</small>
+                      <!-- Quanti hanno pagato tutto, su quanti partecipano. -->
+                      <span class="pagati" [class.pagati--tutti]="partecipanti(a) && pagati(a) === partecipanti(a)"
+                            [attr.aria-label]="pagati(a) + ' hanno pagato su ' + partecipanti(a)">
+                        {{ pagati(a) }}/{{ partecipanti(a) }} pagato
+                      </span>
+                    </th>
                   }
                   <th>Totale</th>
                   <th></th>
