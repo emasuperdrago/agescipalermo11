@@ -1,0 +1,76 @@
+@use '../../../theme/variables' as *;
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba($dark, .6);
+  font-family: 'Poppins', sans-serif;
+}
+
+// Di notte il velo si rovescia col resto del sito: qui bianco, così resta scuro.
+:host-context(html.notte) .velo { background: rgba($white, .75); }
+
+.finestra {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 460px);
+  padding: 24px 22px 20px;
+  border-radius: 22px;
+  background: $white;
+  color: $slate-600;
+  font-size: .9rem;
+  line-height: 1.5;
+
+  h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: $viola-d; }
+  p { margin: 0; }
+  a { font-weight: 700; color: $viola; text-decoration: underline; }
+
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1.5px solid $slate-200;
+    border-radius: 14px;
+    font-weight: 600;
+    color: $dark;
+    cursor: pointer;
+  }
+
+  input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: $viola-m; }
+}
+
+.errore { font-weight: 600; color: $red; }
+
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+
+  button {
+    flex: 1 1 160px;
+    min-height: 46px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.esci { background: $slate-100; color: $slate-600; }
+
+.accetta {
+  background: $sfumatura-viola;
+  color: $white;
+
+  &:disabled { opacity: .5; cursor: default; }
+}

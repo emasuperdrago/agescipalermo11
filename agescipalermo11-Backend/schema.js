@@ -51,6 +51,11 @@ const TABELLE = [
     `ALTER TABLE utenti ADD COLUMN IF NOT EXISTS comune_nascita TEXT`,
     // La scuola dei ragazzi (cifrata): la cambiano i capi e il ragazzo stesso dal profilo.
     `ALTER TABLE utenti ADD COLUMN IF NOT EXISTS scuola TEXT`,
+    // Informativa privacy e regole d'uso: quale versione ha accettato, quando, e (per i ragazzi)
+    // se ha dichiarato di averla letta con un genitore.
+    `ALTER TABLE utenti ADD COLUMN IF NOT EXISTS privacy_versione TEXT`,
+    `ALTER TABLE utenti ADD COLUMN IF NOT EXISTS privacy_quando TEXT`,
+    `ALTER TABLE utenti ADD COLUMN IF NOT EXISTS privacy_genitore SMALLINT NOT NULL DEFAULT 0`,
 
     `CREATE TABLE IF NOT EXISTS anno_scout (
         id SERIAL PRIMARY KEY,
@@ -359,6 +364,10 @@ const TABELLE = [
     // Il comune di nascita (cifrato), chiesto dal modulo da ottobre 2026.
     `ALTER TABLE richiesta_iscrizione ADD COLUMN IF NOT EXISTS comune_nascita TEXT`,
     `ALTER TABLE richiesta_iscrizione ADD COLUMN IF NOT EXISTS scuola TEXT`,
+    // Chi manda il modulo ha letto l'informativa (quale versione); e, se ha scritto cose delicate
+    // (salute, catechismo), ha acconsentito a farle usare ai capi.
+    `ALTER TABLE richiesta_iscrizione ADD COLUMN IF NOT EXISTS privacy_versione TEXT`,
+    `ALTER TABLE richiesta_iscrizione ADD COLUMN IF NOT EXISTS consenso_delicati SMALLINT NOT NULL DEFAULT 0`,
 
     // Scheda personale di un ragazzo: la vedono e la cambiano i capi della sua branca e i
     // capigruppo. Tutti i campi sono cifrati (indirizzo, genitori, note sanitarie).

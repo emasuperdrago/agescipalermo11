@@ -1,0 +1,32 @@
+<div class="velo">
+  <form class="finestra" role="dialog" aria-modal="true" aria-labelledby="titolo-accettazione" (ngSubmit)="accetta()">
+    <h2 id="titolo-accettazione">Prima di cominciare</h2>
+    <p>
+      @if (visitatore) {
+        Come visitatore non ti chiediamo nessun dato. Ti spieghiamo comunque come funziona il sito e come va usato.
+      } @else {
+        Il sito conserva alcuni tuoi dati, per esempio nome, email e branca. Qui trovi quali sono, chi li vede,
+        per quanto li teniamo e come farli correggere o cancellare.
+      }
+    </p>
+    <p><a routerLink="/privacy">Leggi l'informativa privacy e le regole d'uso</a></p>
+
+    <label><input type="checkbox" name="letta" [(ngModel)]="letta" /> <span>Ho letto l'informativa privacy</span></label>
+    <label><input type="checkbox" name="regole" [(ngModel)]="regole" /> <span>Accetto le regole d'uso del sito</span></label>
+    @if (conGenitore) {
+      <label>
+        <input type="checkbox" name="genitore" [(ngModel)]="genitore" />
+        <span>Ho almeno 14 anni, oppure un mio genitore (o tutore) le ha lette con me ed è d'accordo</span>
+      </label>
+    }
+
+    @if (errore) {
+      <p class="errore" role="alert">{{ errore }}</p>
+    }
+
+    <div class="azioni">
+      <button type="button" class="esci" (click)="servizio.rifiuta()">Non accetto, esci</button>
+      <button type="submit" class="accetta" [disabled]="!completo || salvando">{{ salvando ? 'Un attimo…' : 'Continua' }}</button>
+    </div>
+  </form>
+</div>

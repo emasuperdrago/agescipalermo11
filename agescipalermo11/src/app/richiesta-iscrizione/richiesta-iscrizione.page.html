@@ -206,6 +206,19 @@
                     placeholder="Scrivi quello che vuoi farci sapere: allergie, fratelli già nel gruppo, orari…"></textarea>
         </label>
 
+        <label class="spunta" [class.spunta--attiva]="dati.privacy">
+          <input type="checkbox" name="privacy" [(ngModel)]="dati.privacy" />
+          <span class="spunta__casella" aria-hidden="true"><ion-icon [icon]="icone.spunta"></ion-icon></span>
+          <span class="spunta__testo">Ho letto l'<a routerLink="/privacy">informativa privacy</a>. Sono il genitore (o tutore), oppure la richiesta è per chi ha già 14 anni. *</span>
+        </label>
+        @if (scriveDelicati) {
+          <label class="spunta" [class.spunta--attiva]="dati.consenso_delicati">
+            <input type="checkbox" name="consenso_delicati" [(ngModel)]="dati.consenso_delicati" />
+            <span class="spunta__casella" aria-hidden="true"><ion-icon [icon]="icone.spunta"></ion-icon></span>
+            <span class="spunta__testo">Acconsento che i capi usino le informazioni su catechismo, salute e altro scritte qui, solo per accogliere bene il ragazzo o la ragazza. *</span>
+          </label>
+        }
+
         @if (errore) {
           <p class="errore" role="alert">{{ errore }}</p>
         }
@@ -216,7 +229,7 @@
         </button>
 
         <p class="privacy">
-          I dati servono solo ai capi per ricontattarti: non finiscono da nessun'altra parte.
+          I dati li vedono solo i capi, servono per ricontattarti e si cancellano da soli dopo 10 mesi.
         </p>
       </form>
     }

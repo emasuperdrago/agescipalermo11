@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { SorpreseComponent } from './components/sorprese/sorprese.component';
+import { AccettazioneComponent } from './components/accettazione/accettazione.component';
+import { AccettazioneService } from './services/accettazione';
 import { NavigationHistoryService } from './services/navigation-history';
 import { InattivitaService } from './services/inattivita';
 import { SorpreseService } from './services/sorprese';
@@ -21,9 +23,11 @@ function aggiornaIconaScheda(): void {
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   standalone: true,
-  imports: [IonApp, IonRouterOutlet, SorpreseComponent],
+  imports: [IonApp, IonRouterOutlet, SorpreseComponent, AccettazioneComponent],
 })
 export class AppComponent {
+  readonly accettazione = inject(AccettazioneService);
+
   constructor(private navHistory: NavigationHistoryService, inattivita: InattivitaService, sorprese: SorpreseService,
               tema: TemaService) {
     aggiornaIconaScheda();

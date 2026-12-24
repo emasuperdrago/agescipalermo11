@@ -721,7 +721,22 @@ function utenteProprio(u) {
         provaSorprese: gestore || u.titolo_admin === 1 || undefined,
         // La scuola: solo i ragazzi ce l'hanno (e la cambiano dal profilo).
         scuola: u.ruolo === 'ragazzo' ? (u.scuola || null) : undefined,
+        // Falso finché non accetta la versione di adesso: il sito gliela chiede appena entra.
+        privacy_accettata: u.privacy_versione === VERSIONE_PRIVACY,
+        privacy_con_genitore: serveGenitore(u),
     };
+}
+
+// La versione dell'informativa privacy e delle regole d'uso (pagina /privacy del sito). Quando il
+// testo cambia in modo importante si cambia la data qui e in services/accettazione.ts: al
+// prossimo accesso viene richiesta a tutti.
+const VERSIONE_PRIVACY = '2026-12-24';
+
+/** Sotto i 14 anni (o se l'età non si sa) l'informativa va letta con un genitore: art. 2-quinquies. */
+function serveGenitore(u) {
+    if (u.ruolo !== 'ragazzo') return false;
+    const eta = etaDiOggi(u);
+    return eta === null || eta < 14;
 }
 
 
@@ -1158,6 +1173,25 @@ app.get('/api/utenti/me', verificaUtenteCensito, (req, res) => {
         if (!utente) return res.status(404).json({ error: "Utente non trovato." });
         res.json({ utente: utenteProprio(utente) });
     });
+});
+
+// Al primo accesso (e quando il testo cambia): ha letto l'informativa e accetta le regole d'uso.
+// Resta scritto quale versione e quando.
+app.post('/api/utenti/me/privacy', verificaUtenteCensito, async (req, res) => {
+    try {
+        const { letta, regole, genitore } = req.body || {};
+        if (letta !== true || regole !== true)
+            return res.status(400).json({ error: "Per usare il sito servono tutte e due le spunte." });
+        const utente = await dbGet('SELECT * FROM utenti WHERE id = ?', [req.user.id]);
+        if (!utente) return res.status(404).json({ error: "Utente non trovato." });
+        if (serveGenitore(utente) && genitore !== true)
+            return res.status(400).json({ error: "Se hai meno di 14 anni leggila con un genitore, poi metti la spunta." });
+        await dbRun('UPDATE utenti SET privacy_versione = ?, privacy_quando = ?, privacy_genitore = ? WHERE id = ?',
+            [VERSIONE_PRIVACY, new Date().toISOString(), genitore === true ? 1 : 0, utente.id]);
+        res.json({ utente: utenteProprio(await dbGet('SELECT * FROM utenti WHERE id = ?', [utente.id])) });
+    } catch (err) {
+        erroreInterno(res, err);
+    }
 });
 
 // Modifica di nome, cognome e foto profilo. foto: data URL per aggiungerla o cambiarla;
@@ -4089,13 +4123,20 @@ function validaRichiestaIscrizione(body) {
             return { errore: "Scegli l'anno di catechismo, dal 1° al 5°." };
     }
 
+    if (body.privacy !== true)
+        return { errore: "Manca la spunta sull'informativa privacy. Se non la vedi, ricarica la pagina." };
+    // Salute e religione sono dati "delicati": servono un consenso a parte (art. 9 del GDPR).
+    const delicati = catechismo !== null || !!testo(body.note, MAX_NOTE_RICHIESTA);
+    if (delicati && body.consenso_delicati !== true)
+        return { errore: "Per mandarci il catechismo o le note serve anche il secondo consenso; altrimenti lasciali vuoti." };
+
     return {
         dati: {
             genitore1_nome: genitore1Nome, genitore1_cognome: genitore1Cognome,
             genitore2_nome: genitore2Nome || null, genitore2_cognome: genitore2Cognome || null,
             nome, cognome, data_nascita: dataNascita, comune_nascita: comuneNascita, anno_scolastico: anno.valore, branca: anno.branca, scuola,
             telefono: telefono || null, email: email || null, note: testo(body.note, MAX_NOTE_RICHIESTA) || null,
-            catechismo, indirizzo,
+            catechismo, indirizzo, consenso_delicati: delicati ? 1 : 0,
         }
     };
 }
@@ -4177,14 +4218,14 @@ app.post('/api/richieste-iscrizione', async (req, res) => {
     try {
         await dbRun(`INSERT INTO richiesta_iscrizione (nome, cognome, data_nascita, anno_scolastico, branca,
                      telefono, email, note, genitore1_nome, genitore1_cognome, genitore2_nome, genitore2_cognome,
-                     catechismo, indirizzo, comune_nascita, scuola)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                     catechismo, indirizzo, comune_nascita, scuola, privacy_versione, consenso_delicati)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             // Data e comune di nascita, scuola, contatti, note, genitori, catechismo e indirizzo si salvano cifrati.
             [dati.nome, dati.cognome, cripta(dati.data_nascita), dati.anno_scolastico, dati.branca,
              cripta(dati.telefono), cripta(dati.email), cripta(dati.note), cripta(dati.genitore1_nome),
              cripta(dati.genitore1_cognome), cripta(dati.genitore2_nome), cripta(dati.genitore2_cognome),
              cripta(dati.catechismo === null ? null : String(dati.catechismo)), cripta(dati.indirizzo),
-             cripta(dati.comune_nascita), cripta(dati.scuola)]);
+             cripta(dati.comune_nascita), cripta(dati.scuola), VERSIONE_PRIVACY, dati.consenso_delicati]);
         res.status(201).json({ message: "Richiesta inviata! I capi ti ricontattano presto.", branca: dati.branca });
         // Le email ai capi partono dopo aver risposto: chi compila il modulo non aspetta Gmail.
         avvisaCapiNuovaRichiesta(dati.branca).catch(err => console.error('❌ Avviso ai capi:', err.message));

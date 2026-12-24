@@ -33,6 +33,11 @@ export const routes: Routes = [
     path: 'nuova-password',
     loadComponent: () => import('./nuova-password/nuova-password.page').then(m => m.NuovaPasswordPage)
   },
+  // Informativa privacy e regole d'uso: aperta a tutti, anche prima di entrare.
+  {
+    path: 'privacy',
+    loadComponent: () => import('./privacy/privacy.page').then(m => m.PrivacyPage)
+  },
   {
     path: 'not-found',
     loadComponent: () => import('./not-found/not-found.page').then(m => m.NotFoundPage)

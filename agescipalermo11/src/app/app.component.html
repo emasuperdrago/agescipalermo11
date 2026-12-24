@@ -1,5 +1,9 @@
 <ion-app>
   <ion-router-outlet></ion-router-outlet>
+  <!-- Informativa e regole d'uso, da accettare la prima volta (vedi services/accettazione.ts). -->
+  @if (accettazione.daChiedere()) {
+    <app-accettazione />
+  }
 </ion-app>
 <!-- Gli easter egg (vedi services/sorprese.ts). -->
 <app-sorprese />

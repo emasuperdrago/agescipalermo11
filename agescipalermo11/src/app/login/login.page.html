@@ -97,6 +97,13 @@
           <input type="checkbox" name="mostraPassword" [(ngModel)]="mostraPassword" /> Mostra password
         </label>
 
+        @if (modalita === 'primo-accesso') {
+          <p class="nota">
+            Email e password servono solo per farti entrare: trovi tutto nell'<a routerLink="/privacy">informativa privacy</a>.
+            Se hai meno di 14 anni, registrati insieme a un genitore.
+          </p>
+        }
+
         <button type="submit" class="pulsante pulsante--primario" [disabled]="caricamento">
           @if (caricamento) {
             Attendi…

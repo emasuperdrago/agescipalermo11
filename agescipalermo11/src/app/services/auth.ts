@@ -76,6 +76,12 @@ export class AuthService {
       .pipe(map(r => r.utente), tap(u => this.salvaUtente(u)));
   }
 
+  /** Informativa e regole d'uso accettate: il server segna quale versione e quando. */
+  accettaPrivacy(dati: { letta: boolean; regole: boolean; genitore: boolean }): Observable<Utente> {
+    return this.http.post<{ utente: Utente }>(`${apiUrl()}/utenti/me/privacy`, dati)
+      .pipe(map(r => r.utente), tap(u => this.salvaUtente(u)));
+  }
+
   urlFotoProfilo(utente: Utente | null): string | null {
     return utente && utente.ruolo !== 'visitatore' && utente.foto_url ? `${backendUrl()}${utente.foto_url}` : null;
   }

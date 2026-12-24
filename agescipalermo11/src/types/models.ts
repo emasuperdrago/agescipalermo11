@@ -18,6 +18,10 @@ interface UtenteCensito {
   /** Percorso della foto profilo sul backend, es. "/uploads/profili/abc.jpg". */
   foto_url: string | null;
   data_registrazione: string;
+  /** Ha accettato l'informativa e le regole di adesso (solo nei propri dati). */
+  privacy_accettata?: boolean;
+  /** Ha meno di 14 anni, o non si sa: la legge con un genitore. */
+  privacy_con_genitore?: boolean;
 }
 
 export interface Capo extends UtenteCensito {
@@ -497,6 +501,10 @@ export interface DatiRichiestaIscrizione {
   catechismo: number | null;
   /** Via, numero civico, CAP e città. */
   indirizzo: string;
+  /** Ha letto l'informativa (obbligatoria). */
+  privacy: boolean;
+  /** Serve solo se scrive il catechismo o le note. */
+  consenso_delicati: boolean;
 }
 
 // ---------- Zona capi: anno scout, ragazzi, quote, casse ----------

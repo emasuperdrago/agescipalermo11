@@ -1,0 +1,128 @@
+<ion-header class="testata-pagina">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="indietro" (click)="indietro()">
+        <ion-icon slot="start" [icon]="icona"></ion-icon>
+        Indietro
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="privacy">
+  <header class="copertina">
+    <div>
+      <h1>Privacy e regole d'uso</h1>
+      <p>Aggiornate al 24 dicembre 2026</p>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <section class="scheda">
+      <h2>In breve</h2>
+      <ul>
+        <li>Usiamo i dati solo per la vita del gruppo: iscrizioni, attività, quote e sicurezza dei ragazzi.</li>
+        <li>Non li vendiamo, non facciamo pubblicità e non studiamo il comportamento di chi visita il sito.</li>
+        <li>I dati dei ragazzi li vedono solo i capi della loro branca e i capigruppo.</li>
+        <li>Puoi chiederci in ogni momento di vederli, correggerli o cancellarli: <a [href]="'mailto:' + email">{{ email }}</a>.</li>
+      </ul>
+    </section>
+
+    <section class="scheda" id="informativa">
+      <h2>Informativa privacy</h2>
+      <p>Ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR).</p>
+
+      <h3>Chi è responsabile dei dati</h3>
+      <p>
+        Il titolare del trattamento è il <strong>Gruppo Scout AGESCI Palermo 11</strong>, rappresentato dai Capigruppo,
+        Via Giuseppe Crispi 7, 90137 Palermo. Contatto: <a [href]="'mailto:' + email">{{ email }}</a>.
+        Per il censimento e l'assicurazione i dati vanno anche ad AGESCI nazionale, che dà la sua informativa a parte.
+      </p>
+
+      <h3>Quali dati raccogliamo e perché</h3>
+      <ul>
+        <li><strong>Visita del sito:</strong> i dati tecnici necessari a mostrarlo e a difenderlo, come l'indirizzo IP.
+          Base: il nostro legittimo interesse a un sito che funziona ed è sicuro.</li>
+        <li><strong>Richiesta di iscrizione:</strong> nome, data e comune di nascita, scuola, indirizzo, genitori, telefono o email.
+          Servono a ricontattarti. Base: la tua richiesta.</li>
+        <li><strong>Account di capi e ragazzi:</strong> nome, codice censimento, email, password (in una forma che nemmeno noi
+          possiamo leggere), branca e, se la metti, la foto. Base: la partecipazione al gruppo.</li>
+        <li><strong>Scheda del ragazzo, quote e casse:</strong> contatti della famiglia, partecipazione alle attività, versamenti.
+          Base: la partecipazione al gruppo e i nostri obblighi di gestione.</li>
+        <li><strong>Informazioni delicate</strong> (salute, allergie, catechismo): solo se ce le dai, per la sicurezza e la
+          crescita del ragazzo. Base: il consenso, che si può ritirare quando si vuole.</li>
+        <li><strong>Foto e video delle attività:</strong> li pubblichiamo solo con l'autorizzazione raccolta dal gruppo.
+          Se tu o tuo figlio comparite in una foto che non volete, scriveteci e la togliamo.</li>
+      </ul>
+      <p>
+        Alcuni dati arrivano dal censimento AGESCI o dai genitori, non direttamente dal ragazzo. I campi con l'asterisco servono
+        per rispondere alla richiesta o creare l'account; gli altri sono facoltativi.
+      </p>
+
+      <h3>Chi li vede</h3>
+      <ul>
+        <li>I capi della branca del ragazzo e i capigruppo. Ognuno vede soltanto quello che gli serve.</li>
+        <li>La cassa del clan la vede tutto il clan, comprese le quote versate.</li>
+        <li>Chiunque visiti il sito vede i nomi e la branca dei capi, e quello che pubblichiamo (post, foto, calendario, canti).</li>
+        <li>Chi ci fornisce i servizi tecnici: Vercel (sito e file), Neon (database) e Google (invio delle email).
+          Sono aziende statunitensi e possono trattare una parte dei dati fuori dall'Unione Europea, secondo i loro accordi sulla
+          protezione dei dati.</li>
+      </ul>
+
+      <h3>Per quanto tempo</h3>
+      <ul>
+        <li>Richieste di iscrizione: 10 mesi, poi si cancellano da sole.</li>
+        <li>Account e scheda: finché si fa parte del gruppo; poi li cancellano i capi.</li>
+        <li>Tentativi di accesso sbagliati: circa un giorno, in forma non leggibile.</li>
+        <li>Casse e scontrini: finché servono per i conti del gruppo.</li>
+      </ul>
+
+      <h3>Come li proteggiamo</h3>
+      <p>
+        Il collegamento è cifrato. Email, telefoni, indirizzi, date di nascita, note e documenti sono cifrati anche dentro il
+        database. Dopo 15 minuti senza usare il sito si esce da soli.
+      </p>
+
+      <h3>Cookie e servizi esterni</h3>
+      <p>
+        Non usiamo cookie di profilazione né statistiche. Nel tuo browser restano solo cose necessarie al sito: l'accesso, il
+        tema chiaro o scuro, i filtri scelti, i record dei giochi. Alcune pagine però caricano contenuti di altri, che ricevono
+        il tuo indirizzo IP e possono usare cookie propri:
+      </p>
+      <ul>
+        <li>OpenStreetMap, per le mappe e la ricerca degli indirizzi;</li>
+        <li>YouTube (Google) e Instagram (Meta), quando un post contiene un loro video.</li>
+      </ul>
+
+      <h3>I tuoi diritti</h3>
+      <p>
+        Puoi chiedere di vedere i dati, correggerli, cancellarli, averne una copia, limitarne l'uso, opporti e ritirare un
+        consenso. Per i minori lo chiedono i genitori. Scrivi a <a [href]="'mailto:' + email">{{ email }}</a>: rispondiamo entro
+        un mese. Se pensi che qualcosa non vada, puoi rivolgerti al
+        <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.
+      </p>
+
+      <h3>Se hai meno di 14 anni</h3>
+      <p>
+        Leggi questa pagina con un genitore e registrati insieme a lui o a lei. In poche parole: il sito tiene il tuo nome e
+        pochi altri dati per farti partecipare alle attività, li vedono solo i tuoi capi, e puoi sempre chiedere di cambiarli.
+      </p>
+    </section>
+
+    <section class="scheda" id="regole">
+      <h2>Regole d'uso</h2>
+      <ul>
+        <li><strong>L'account è tuo:</strong> non dare a nessuno la password e non entrare con quella di altri.</li>
+        <li><strong>Quello che leggi qui resta qui:</strong> contatti, casse e dati di ragazzi e famiglie non si copiano e non si
+          passano fuori dal gruppo.</li>
+        <li><strong>Pubblica con rispetto:</strong> niente offese, niente dati di altri, e foto di persone solo se è stata data
+          l'autorizzazione.</li>
+        <li><strong>Carica solo quello che puoi:</strong> foto, testi e documenti tuoi, o che hai il permesso di usare.</li>
+        <li><strong>I capi possono</strong> togliere un contenuto o sospendere un account che non rispetta queste regole.</li>
+        <li>Il sito è fatto da volontari: cerchiamo di tenerlo sempre acceso e aggiornato, ma non possiamo garantirlo. Per le
+          cose importanti fanno fede le comunicazioni dei capi.</li>
+      </ul>
+      <p>Se cambiamo queste regole in modo importante, te le chiederemo di nuovo al primo accesso.</p>
+    </section>
+  </div>
+</ion-content>

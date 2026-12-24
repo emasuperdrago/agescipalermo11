@@ -1329,6 +1329,8 @@ $colori-etichetta: (
   }
 
   &__firma {
+    a { color: inherit; font-weight: 700; text-decoration: underline; }
+
     max-width: 1100px;
     margin: 30px auto 0;
     padding-top: 18px;

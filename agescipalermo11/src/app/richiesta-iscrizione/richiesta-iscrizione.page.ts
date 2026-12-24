@@ -41,7 +41,7 @@ export class RichiestaIscrizionePage {
   dati: DatiRichiestaIscrizione = {
     nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', scuola: '', telefono: '', email: '', note: '',
     genitore1_nome: '', genitore1_cognome: '', genitore2_nome: '', genitore2_cognome: '',
-    catechismo: null, indirizzo: '',
+    catechismo: null, indirizzo: '', privacy: false, consenso_delicati: false,
   };
 
   /** Spuntato "Frequenta il catechismo?": compare la scelta dell'anno. */
@@ -172,6 +172,14 @@ export class RichiestaIscrizionePage {
       this.errore = 'Lascia almeno un contatto: telefono o email.';
       return;
     }
+    if (!this.dati.privacy) {
+      this.errore = "Leggi l'informativa privacy e metti la spunta.";
+      return;
+    }
+    if (this.scriveDelicati && !this.dati.consenso_delicati) {
+      this.errore = 'Per mandarci il catechismo o le note serve anche il secondo consenso; altrimenti lasciali vuoti.';
+      return;
+    }
 
     this.inviando = true;
     this.errore = '';
@@ -189,12 +197,17 @@ export class RichiestaIscrizionePage {
     });
   }
 
+  /** Catechismo e note possono dire cose delicate (religione, salute): serve un consenso a parte. */
+  get scriveDelicati(): boolean {
+    return this.frequentaCatechismo || !!this.dati.note.trim();
+  }
+
   /** Per mandare una seconda richiesta, es. un altro figlio. */
   nuovaRichiesta() {
     this.dati = {
       nome: '', cognome: '', data_nascita: '', comune_nascita: '', anno_scolastico: '', scuola: '', telefono: '', email: '', note: '',
       genitore1_nome: '', genitore1_cognome: '', genitore2_nome: '', genitore2_cognome: '',
-      catechismo: null, indirizzo: '',
+      catechismo: null, indirizzo: '', privacy: false, consenso_delicati: false,
     };
     this.frequentaCatechismo = false;
     this.inviata = false;
