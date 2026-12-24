@@ -1186,10 +1186,14 @@ $colori-etichetta: (
 // ---------- Piè di pagina ----------
 
 .piede {
+  // Colori in variabili: di notte li cambia global.scss (senza un secondo filtro, che li falsava).
+  --piede-fondo: #{$viola-d};
+  --piede-chiaro: 255, 255, 255;
+  --piede-su-chiaro: #{$viola};
   margin-top: 48px;
   padding: 36px 20px 22px;
-  background: $viola-d;
-  color: rgba($white, .82);
+  background: var(--piede-fondo);
+  color: rgba(var(--piede-chiaro), .82);
 
   @media (min-width: 768px) { padding: 48px 32px 24px; }
 
@@ -1217,7 +1221,7 @@ $colori-etichetta: (
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    color: $white;
+    color: rgb(var(--piede-chiaro));
 
     img {
       width: 46px;
@@ -1241,7 +1245,7 @@ $colori-etichetta: (
       font-weight: 600;
       letter-spacing: .08em;
       text-transform: uppercase;
-      color: rgba($white, .6);
+      color: rgba(var(--piede-chiaro), .6);
     }
   }
 
@@ -1254,7 +1258,7 @@ $colori-etichetta: (
     margin-top: 10px;
     font-size: .9rem;
     font-weight: 600;
-    color: $white;
+    color: rgb(var(--piede-chiaro));
     text-decoration: none;
     overflow-wrap: anywhere;
 
@@ -1274,8 +1278,8 @@ $colori-etichetta: (
       width: 42px;
       height: 42px;
       border-radius: 999px;
-      background: rgba($white, .1);
-      color: $white;
+      background: rgba(var(--piede-chiaro), .1);
+      color: rgb(var(--piede-chiaro));
       text-decoration: none;
       transition: background .15s, transform .15s;
     }
@@ -1283,7 +1287,7 @@ $colori-etichetta: (
     ion-icon { font-size: 1.35rem; }
 
     a:hover {
-      background: rgba($white, .2);
+      background: rgba(var(--piede-chiaro), .2);
       transform: translateY(-1px);
     }
   }
@@ -1296,7 +1300,7 @@ $colori-etichetta: (
       font-weight: 800;
       letter-spacing: .1em;
       text-transform: uppercase;
-      color: rgba($white, .55);
+      color: rgba(var(--piede-chiaro), .55);
     }
 
     ul {
@@ -1311,11 +1315,11 @@ $colori-etichetta: (
     a {
       font-size: .9rem;
       font-weight: 600;
-      color: rgba($white, .84);
+      color: rgba(var(--piede-chiaro), .84);
       text-decoration: none;
 
       &:hover {
-        color: $white;
+        color: rgb(var(--piede-chiaro));
         text-decoration: underline;
       }
     }
@@ -1334,10 +1338,10 @@ $colori-etichetta: (
     display: inline-block;
     padding: 11px 20px;
     border-radius: 999px;
-    background: $white;
+    background: rgb(var(--piede-chiaro));
     font-size: .88rem;
     font-weight: 800;
-    color: $viola;
+    color: var(--piede-su-chiaro);
     text-decoration: none;
     transition: transform .15s;
 
@@ -1350,10 +1354,10 @@ $colori-etichetta: (
     max-width: 1100px;
     margin: 30px auto 0;
     padding-top: 18px;
-    border-top: 1px solid rgba($white, .14);
+    border-top: 1px solid rgba(var(--piede-chiaro), .14);
     font-size: .76rem;
     line-height: 1.6;
-    color: rgba($white, .55);
+    color: rgba(var(--piede-chiaro), .55);
   }
 }
 
