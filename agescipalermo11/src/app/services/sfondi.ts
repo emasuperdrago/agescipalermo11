@@ -37,4 +37,9 @@ export class SfondiService {
   urlIntero(percorso: string): string {
     return `${backendUrl()}${percorso}`;
   }
+
+  /** La versione leggera, per lo schermo che si sta usando: 1280 punti sui telefoni, 1920 sui computer. */
+  urlLeggero(percorso: string): string {
+    return `${this.urlIntero(percorso)}?l=${window.innerWidth <= 900 ? 1280 : 1920}`;
+  }
 }

@@ -118,12 +118,20 @@ app.disable('x-powered-by');
 const ROTTE_RISERVATE = ['/api/ragazzi', '/api/utenti', '/api/richieste-iscrizione', '/api/cassa', '/api/capi',
     '/api/posti', '/api/compleanni-oggi', '/api/notifiche-contenuti', '/api/anno-scout', '/api/quote'];
 
+// Da dove il sito può caricare script, immagini, video e dati (Content-Security-Policy): solo da
+// sé stesso e dai pochi servizi che usa. Se qualcuno riuscisse a infilare uno script in una
+// pagina, il browser non lo eseguirebbe. Sta scritta una volta sola, in vercel.json: un servizio
+// esterno nuovo (mappa, video, caratteri…) va aggiunto lì, altrimenti il browser lo blocca.
+// ('wasm-unsafe-eval' serve al lettore PDF per le immagini del Quaderno: senza, pagine bianche.)
+const REGOLE_CONTENUTI = require('./vercel.json').headers.flatMap(h => h.headers)
+    .find(h => h.key === 'Content-Security-Policy').value;
+
 // Intestazioni di sicurezza di base, più HSTS quando si viaggia in HTTPS
 // (dice al browser di non riprovare mai in chiaro su questo indirizzo).
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', REGOLE_CONTENUTI);
     res.setHeader('Referrer-Policy', 'no-referrer');
     if (ROTTE_RISERVATE.some(r => req.path === r || req.path.startsWith(`${r}/`)))
         res.setHeader('Cache-Control', 'private, no-store');
@@ -303,6 +311,26 @@ app.use('/uploads/scontrini', soloConFirma);
 const CARTELLE_UPLOADS = new Set(['post', 'post-video', 'profili', 'posti', 'scontrini', 'sfondi', 'squadriglie',
     'fazzolettoni', 'carte', 'peg']);
 const CARTELLE_FIRMATE = new Set(['profili', 'posti', 'scontrini']);
+
+// Gli sfondi della home in una misura leggera: ?l=1280 (telefoni) o ?l=1920 (computer), in WebP.
+// La foto caricata resta intera com'è; la versione piccola si prepara al volo e poi la tiene la
+// cache di Vercel. Se qualcosa non va (o senza ?l) si manda quella intera, dalla rotta qui sotto.
+const LARGHEZZE_SFONDO = ['1280', '1920'];
+app.get('/uploads/sfondi/:file', async (req, res, next) => {
+    const { file } = req.params;
+    if (!LARGHEZZE_SFONDO.includes(req.query.l) || file !== path.basename(file) || file.startsWith('.')) return next();
+    try {
+        const sharp = require('sharp');
+        const leggera = await sharp(await archivio.leggi(CARTELLA_SFONDI, file))
+            .rotate().resize({ width: Number(req.query.l), withoutEnlargement: true }).webp({ quality: 60 }).toBuffer();
+        // Il nome di una foto non si riusa mai per un'altra: si può tenere a lungo.
+        res.setHeader('Cache-Control', 'public, max-age=2592000, s-maxage=2592000');
+        res.type('image/webp').send(leggera);
+    } catch (err) {
+        if (err.code !== 'ENOENT') console.error('Sfondo leggero:', err.message);
+        next();
+    }
+});
 if (!archivio.SU_BLOB) {
     app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: '7d' }));
 } else {

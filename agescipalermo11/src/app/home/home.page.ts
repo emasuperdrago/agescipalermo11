@@ -143,6 +143,8 @@ export class HomePage implements OnDestroy, OnInit {
   sfondi: string[] = [];
   sfondoAttuale = 0;
   private giostra?: ReturnType<typeof setInterval>;
+  /** L'attesa prima di scaricare la foto successiva. */
+  private prossima?: ReturnType<typeof setTimeout>;
 
   /** La modalità notte: la luna nel menu la accende e la spegne. */
   readonly tema = inject(TemaService);
@@ -624,11 +626,11 @@ export class HomePage implements OnDestroy, OnInit {
   private caricaSfondi() {
     this.sfondiService.elenco().subscribe({
       next: sfondi => {
-        this.sfondi = sfondi.map(s => this.sfondiService.urlIntero(s.url));
+        this.sfondi = sfondi.map(s => this.sfondiService.urlLeggero(s.url));
         this.sfondoAttuale = 0;
-        // Si scarica la foto che si vede e la prossima; le altre arrivano una alla volta,
-        // un giro prima di comparire: così la prima non aspetta tutte le altre.
-        this.scaricate = new Set([0, 1]);
+        // All'apertura si scarica solo la foto che si vede. Le altre arrivano una alla volta,
+        // qualche secondo prima di comparire (vedi avviaGiostra).
+        this.scaricate = new Set([0]);
         this.avviaGiostra();
       },
       // Se il server non risponde resta la foto fissa dello sfondo: la home si vede lo stesso.
@@ -643,17 +645,21 @@ export class HomePage implements OnDestroy, OnInit {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     // Fuori da Angular: è un timer che gira sempre, non deve far ridisegnare tutta la pagina.
     this.zone.runOutsideAngular(() => {
+      const preparaProssima = () => {
+        this.prossima = setTimeout(() => this.zone.run(() =>
+          this.scaricate.add((this.sfondoAttuale + 1) % this.sfondi.length)), this.sfondiService.durata / 2);
+      };
+      preparaProssima();
       this.giostra = setInterval(() => {
-        this.zone.run(() => {
-          this.sfondoAttuale = (this.sfondoAttuale + 1) % this.sfondi.length;
-          this.scaricate.add((this.sfondoAttuale + 1) % this.sfondi.length);
-        });
+        this.zone.run(() => this.sfondoAttuale = (this.sfondoAttuale + 1) % this.sfondi.length);
+        preparaProssima();
       }, this.sfondiService.durata);
     });
   }
 
   private fermaGiostra() {
     if (this.giostra) clearInterval(this.giostra);
+    clearTimeout(this.prossima);
     this.giostra = undefined;
   }
 
