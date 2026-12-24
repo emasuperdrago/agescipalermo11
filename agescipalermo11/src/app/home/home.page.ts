@@ -8,11 +8,12 @@ import {
 import {
   addOutline, archiveOutline, chevronDownOutline, chevronForwardOutline, closeOutline, flag, flagOutline,
   funnelOutline, imagesOutline, videocamOutline,
-  logoFacebook, logoInstagram, menuOutline, pencilOutline, personAddOutline, personCircleOutline, trashOutline,
+  logoFacebook, logoInstagram, mailOutline, menuOutline, pencilOutline, personAddOutline, personCircleOutline, trashOutline,
   moonOutline, sunnyOutline,
 } from 'ionicons/icons';
 import { AuthService } from '../services/auth';
 import { TemaService } from '../services/tema';
+import { EMAIL_GRUPPO } from '../services/contatti';
 import { SfondiService } from '../services/sfondi';
 import { ETICHETTE_POST, PostService, etichetteDi, nomeEtichetta, nomiEtichette } from '../services/post';
 import { NuovoPostComponent } from '../components/nuovo-post/nuovo-post.component';
@@ -159,6 +160,7 @@ export class HomePage implements OnDestroy, OnInit {
     evidenzaVuota: flagOutline,
     modifica: pencilOutline,
     elimina: trashOutline,
+    email: mailOutline,
     instagram: logoInstagram,
     facebook: logoFacebook,
     profilo: personCircleOutline,
@@ -174,6 +176,8 @@ export class HomePage implements OnDestroy, OnInit {
   /** Le pagine del gruppo sui social: nel menu e nel piè di pagina. */
   readonly instagram = 'https://www.instagram.com/agesci_palermo11/';
   readonly facebook = 'https://www.facebook.com/grupposcoutagescipalermo11/?locale=it_IT';
+
+  readonly email = EMAIL_GRUPPO;
 
   /** Collegamenti del piè di pagina, divisi per colonna. */
   readonly piedeColonne = [

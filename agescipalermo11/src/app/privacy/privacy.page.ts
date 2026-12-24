@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonToolbar, NavController } from '@ionic/angular/standalone';
 import { arrowBackOutline } from 'ionicons/icons';
+import { EMAIL_GRUPPO } from '../services/contatti';
 
 /**
  * Informativa privacy (artt. 13 e 14 del GDPR) e regole d'uso. Aperta a tutti. Se cambia in modo
@@ -16,7 +17,7 @@ import { arrowBackOutline } from 'ionicons/icons';
 export class PrivacyPage {
   private navCtrl = inject(NavController);
   readonly icona = arrowBackOutline;
-  readonly email = 'palermo11agesci@gmail.com';
+  readonly email = EMAIL_GRUPPO;
 
   /** Si torna da dove si veniva (l'accesso, il modulo…), o alla pagina iniziale. */
   indietro() {

@@ -1246,10 +1246,26 @@ $colori-etichetta: (
   }
 
   // I due cerchietti dei social.
+  &__email {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    color: $white;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    ion-icon { flex: none; font-size: 1.15rem; }
+    &:hover { text-decoration: underline; }
+  }
+
   &__social {
     display: flex;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 8px;
 
     a {
       display: inline-flex;

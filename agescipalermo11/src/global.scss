@@ -866,14 +866,14 @@ html.notte {
   // Solo dentro il sito (ion-app): le sorprese stanno fuori dal filtro e non vanno toccate
   // (il gioco del lupetto, disegnato su una tela, finiva in negativo).
   // (.emoji: le emoji nei testi, vedi components/testo.)
-  ion-app :is(img, video, iframe, canvas, picture, .emoji, .copertina, .eroe, .foto, .eroe__scatto,
+  ion-app :is(img, video, iframe, canvas, picture, .emoji, .copertina, .eroe, .piede, .foto, .eroe__scatto,
       .leaflet-marker-pane, .leaflet-popup-pane) {
     filter: $giorno !important;
   }
 
   // Dentro a quelle già rimesse come di giorno (anche la foto dentro <picture>, es. il murales di
   // Marco) non si rimette una seconda volta: tornerebbe in negativo.
-  ion-app :is(picture, .copertina, .eroe, .foto, .eroe__scatto, .notte-vivo, .leaflet-marker-pane, .leaflet-popup-pane)
+  ion-app :is(picture, .copertina, .eroe, .piede, .foto, .eroe__scatto, .notte-vivo, .leaflet-marker-pane, .leaflet-popup-pane)
     :is(img, video, iframe, canvas, picture, .emoji, .foto, .eroe__scatto) {
     filter: none !important;
   }

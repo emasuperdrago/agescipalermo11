@@ -12,7 +12,7 @@ const CLASSI = ['notte-vivo', 'notte-carta', 'notte-rialzo', 'notte-alto', 'nott
 type Classe = typeof CLASSI[number];
 
 /** Quello che non si guarda dentro: già rimesso come di giorno, o senza sfondo da sistemare. */
-const SALTA = '.emoji, img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .foto, .leaflet-container, .notte-vivo';
+const SALTA = '.emoji, img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .piede, .foto, .leaflet-container, .notte-vivo';
 const NON_CLASSIFICARE = new Set(['HTML', 'BODY', 'ION-APP', 'ION-CONTENT', 'ION-ROUTER-OUTLET', 'SCRIPT', 'STYLE']);
 
 interface Rgba { r: number; g: number; b: number; a: number }
@@ -235,7 +235,7 @@ export class TemaService {
   private classifica(el: Element) {
     // Solo il sito: le sorprese (quiz, giochi) stanno fuori dal filtro della notte e restano come di giorno.
     if (!el.closest('ion-app')) return;
-    if (NON_CLASSIFICARE.has(el.tagName) || el.matches('.emoji, img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .foto')) return;
+    if (NON_CLASSIFICARE.has(el.tagName) || el.matches('.emoji, img, video, iframe, canvas, picture, svg, ion-icon, .copertina, .eroe, .piede, .foto')) return;
     const stileInLinea = (el as HTMLElement).style;
     const classiPrima = CLASSI.filter(c => el.classList.contains(c));
     const testoPrima = stileInLinea.getPropertyValue('--notte-testo');

@@ -334,6 +334,10 @@
           </span>
         </a>
         <p>Branco, Reparto e Clan: dal 1983 cresciamo insieme, all'aria aperta, a Palermo.</p>
+        <a class="piede__email" [href]="'mailto:' + email">
+          <ion-icon [icon]="icone.email" aria-hidden="true"></ion-icon>
+          {{ email }}
+        </a>
         <div class="piede__social">
           <a [href]="instagram" target="_blank" rel="noopener"
              aria-label="Palermo 11 su Instagram (si apre in una nuova scheda)" title="Seguici su Instagram">
