@@ -19,6 +19,7 @@ import {
 } from '../services/posti';
 import { EsitoPostoEditor, PostoEditorComponent } from '../components/posto-editor/posto-editor.component';
 import { AllegatoPosto, Posto } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /** Pagina di un posto della mappa: foto, descrizione, contatti, file e indicazioni per arrivarci. */
 @Component({
@@ -27,7 +28,7 @@ import { AllegatoPosto, Posto } from '../../types/models';
   styleUrls: ['./dettaglio-informazioni-mappa.page.scss'],
   standalone: true,
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
+    TestoComponent, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
     IonContent,
   ],
 })

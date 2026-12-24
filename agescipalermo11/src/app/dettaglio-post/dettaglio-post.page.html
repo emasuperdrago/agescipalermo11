@@ -41,7 +41,7 @@
               </span>
             }
           </div>
-          <h1>{{ post.didascalia }}</h1>
+          <h1><app-testo [t]="post.didascalia" /></h1>
           <!-- Toccando un hashtag si torna alla home con i post che ce l'hanno. -->
           @if (post.hashtag.length) {
             <div class="hashtag">
@@ -101,7 +101,7 @@
       }
 
       @if (post.testo) {
-        <div class="articolo__testo">{{ post.testo }}</div>
+        <div class="articolo__testo"><app-testo [t]="post.testo" /></div>
       }
       
     </article>

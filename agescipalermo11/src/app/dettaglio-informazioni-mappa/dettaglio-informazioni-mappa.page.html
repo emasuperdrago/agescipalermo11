@@ -148,7 +148,7 @@
           <section class="scheda" aria-labelledby="titolo-descrizione">
             <h2 id="titolo-descrizione">Descrizione</h2>
             @if (posto.descrizione) {
-              <p class="descrizione">{{ posto.descrizione }}</p>
+              <p class="descrizione"><app-testo [t]="posto.descrizione" /></p>
             } @else {
               <p class="nessuno">Nessuna descrizione.</p>
             }

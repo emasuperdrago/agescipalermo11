@@ -164,9 +164,9 @@
               <div class="avviso-riga__testo">
                 <!-- Il titolo porta al post o al posto, per guardarlo e dire sì o no. -->
                 @if (linkContenuto(n); as link) {
-                  <a [routerLink]="link"><strong>{{ n.titolo }}</strong></a>
+                  <a [routerLink]="link"><strong><app-testo [t]="n.titolo" /></strong></a>
                 } @else {
-                  <strong>{{ n.titolo }}</strong>
+                  <strong><app-testo [t]="n.titolo" /></strong>
                 }
                 <small>{{ n.autore }} ha {{ n.azione === 'creato' ? 'proposto un ' + n.tipo : 'proposto una modifica a un ' + n.tipo }}</small>
               </div>
@@ -201,7 +201,7 @@
       <!-- I compleanni di oggi: solo questa striscia, niente email e niente salvato. -->
       @if (compleanni.length) {
         <div class="compleanni" role="status">
-          <span class="compleanni__torta" aria-hidden="true">🎂</span>
+          <span class="compleanni__torta emoji" aria-hidden="true">🎂</span>
           <p>
             @if (compleanni.length === 1) {
               Oggi <strong>{{ compleanni[0].nome }} {{ compleanni[0].cognome }}</strong>
@@ -348,7 +348,7 @@
               </div>
 
               @if (r.note) {
-                <p class="richiesta__note">{{ r.note }}</p>
+                <p class="richiesta__note"><app-testo [t]="r.note" /></p>
               }
 
               @if (r.capo && r.stato !== 'nuova') {

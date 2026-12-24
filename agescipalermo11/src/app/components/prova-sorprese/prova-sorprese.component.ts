@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Scena, SorpreseService } from '../../services/sorprese';
+import { TestoComponent } from '../testo/testo.component';
 
 interface Prova { nome: Scena | 'drago' | 'bosco' | 'lupetto' | 'indovina' | 'tenda' | 'quiz' | 'musica'; titolo: string; come: string }
 
@@ -14,6 +15,7 @@ interface Prova { nome: Scena | 'drago' | 'bosco' | 'lupetto' | 'indovina' | 'te
   templateUrl: './prova-sorprese.component.html',
   styleUrls: ['./prova-sorprese.component.scss'],
   standalone: true,
+  imports: [TestoComponent],
 })
 export class ProvaSorpreseComponent {
   private sorprese = inject(SorpreseService);

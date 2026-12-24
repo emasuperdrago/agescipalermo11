@@ -16,7 +16,7 @@
             <button type="button" class="bosco__casella" role="gridcell"
                     [class.bosco__casella--io]="r === io.riga && c === io.colonna"
                     (click)="vai(r, c)" [attr.aria-label]="'Casella ' + (r + 1) + ', ' + (c + 1)">
-              {{ cosaC(r, c) }}
+              <app-testo [t]="cosaC(r, c)" />
             </button>
           }
         </div>

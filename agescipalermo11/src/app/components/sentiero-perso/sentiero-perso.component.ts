@@ -1,5 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TestoComponent } from '../testo/testo.component';
 
 /** Una casella del bosco. */
 interface Casella { riga: number; colonna: number }
@@ -16,7 +17,7 @@ const LATO = 6;
   templateUrl: './sentiero-perso.component.html',
   styleUrls: ['./sentiero-perso.component.scss'],
   standalone: true,
-  imports: [RouterLink],
+  imports: [TestoComponent, RouterLink],
 })
 export class SentieroPersoComponent implements OnInit {
   readonly righe = Array.from({ length: LATO }, (_, i) => i);

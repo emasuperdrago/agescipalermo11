@@ -68,7 +68,7 @@
             <ion-icon [icon]="icone.attenzione" aria-hidden="true"></ion-icon>
             <span>
               {{ daSpecificare.numero === 1 ? '1 movimento non dice' : daSpecificare.numero + ' movimenti non dicono' }}
-              se sono contanti o carta ({{ euro(daSpecificare.importo) }}): correggili con la matita ✏️.
+              se sono contanti o carta ({{ euro(daSpecificare.importo) }}): correggili con la matita <span class="emoji">✏️</span>.
             </span>
           </p>
         }
@@ -248,7 +248,7 @@
               <li class="movimento" [class.movimento--uscita]="m.importo < 0 && !eCambio(m)"
                   [class.movimento--cambio]="eCambio(m)">
                 <div class="movimento__testo">
-                  <strong>{{ m.descrizione }}</strong>
+                  <strong><app-testo [t]="m.descrizione" /></strong>
                   <small>
                     {{ dataItaliana(m.data) }}
                     @if (m.di) { · {{ nomeBranca(m.di) }}@if (m.cambio) { ({{ m.cambio }}) } }

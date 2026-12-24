@@ -70,12 +70,12 @@
                 </span>
                 <div class="tappa__corpo">
                   <small>{{ t.quando }}</small>
-                  <h3>{{ t.titolo }}</h3>
+                  <h3><app-testo [t]="t.titolo" /></h3>
                   @for (p of paragrafi(t.testo); track $index) {
-                    <p>{{ p }}</p>
+                    <p><app-testo [t]="p" /></p>
                   }
                   @if (t.nota) {
-                    <p class="tappa__nota">{{ t.nota }}</p>
+                    <p class="tappa__nota"><app-testo [t]="t.nota" /></p>
                   }
                   @if (inModifica) {
                     <ng-container
@@ -121,7 +121,7 @@
                     <img [src]="urlBackend(f.url)" [alt]="f.didascalia || 'Fazzolettone del gruppo'" loading="lazy" />
                   </button>
                   @if (f.didascalia) {
-                    <figcaption>{{ f.didascalia }}</figcaption>
+                    <figcaption><app-testo [t]="f.didascalia" /></figcaption>
                   }
                   @if (inModifica) {
                     <div class="fazzolettone__comandi">
@@ -219,7 +219,7 @@
     <figure (click)="$event.stopPropagation()">
       <img [src]="urlBackend(f.url)" [alt]="f.didascalia || 'Fazzolettone del gruppo'" />
       @if (f.didascalia) {
-        <figcaption>{{ f.didascalia }}</figcaption>
+        <figcaption><app-testo [t]="f.didascalia" /></figcaption>
       }
     </figure>
   </div>

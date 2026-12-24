@@ -18,6 +18,7 @@ import { backendUrl } from '../services/api';
 import { BRANCHE_POSTO, nomeBranca } from '../services/posti';
 import { AnnoDiCassa, AnnoScout, DatiMovimento, Movimento, NomeCassa, RiepilogoCassa } from '../../types/models';
 import { SelettoreDataComponent } from '../components/selettore-data/selettore-data.component';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /** Una fetta della torta della carta di gruppo: inizio e lunghezza sono in centesimi del giro. */
 interface Fetta { nome: string; importo: number; colore: string; percentuale: number; inizio: number; lunghezza: number }
@@ -35,7 +36,7 @@ const COLORE_FETTA = Object.fromEntries(BRANCHE_POSTO.map(b => [b.valore, b.valo
   styleUrls: ['./bilancio.page.scss'],
   standalone: true,
   imports: [
-    FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
+    TestoComponent, FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
     IonRouterLinkWithHref, IonContent, BarraInferioreComponent, SelettoreDataComponent,
   ],
 })

@@ -61,7 +61,7 @@
                        [attr.aria-label]="l.titolo + ' (si apre in una nuova scheda)'">
                       <ion-icon [icon]="icone.link" aria-hidden="true"></ion-icon>
                       <span>
-                        <strong>{{ l.titolo }}</strong>
+                        <strong><app-testo [t]="l.titolo" /></strong>
                         <small>{{ dominio(l.url) }}</small>
                       </span>
                     </a>

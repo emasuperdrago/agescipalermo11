@@ -94,7 +94,7 @@
         <section class="scheda" aria-labelledby="titolo-storia">
           <h2 id="titolo-storia"><ion-icon [icon]="icone.storia" aria-hidden="true"></ion-icon> La nostra storia</h2>
           @if (pagina.squadriglia.storia) {
-            <p class="storia">{{ pagina.squadriglia.storia }}</p>
+            <p class="storia"><app-testo [t]="pagina.squadriglia.storia" /></p>
           } @else {
             <p class="nota">La storia della squadriglia è ancora da scrivere.</p>
           }
@@ -104,8 +104,8 @@
           <h2 id="titolo-gridi"><ion-icon [icon]="icone.gridi" aria-hidden="true"></ion-icon> I gridi</h2>
           @for (g of pagina.squadriglia.gridi; track $index) {
             <figure class="grido">
-              @if (g.titolo) { <figcaption>{{ g.titolo }}</figcaption> }
-              <blockquote>{{ g.testo }}</blockquote>
+              @if (g.titolo) { <figcaption><app-testo [t]="g.titolo" /></figcaption> }
+              <blockquote><app-testo [t]="g.testo" /></blockquote>
             </figure>
           } @empty {
             <p class="nota">Nessun grido scritto, per ora.</p>

@@ -19,6 +19,7 @@ import { NuovoPostComponent } from '../components/nuovo-post/nuovo-post.componen
 import { AnteprimaPostComponent } from '../components/anteprima-post/anteprima-post.component';
 import { BarraInferioreComponent } from '../components/barra-inferiore/barra-inferiore.component';
 import { Branca, EtichettaPost, Post, Ruolo } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 interface VoceMenu {
   etichetta: string;
@@ -100,7 +101,7 @@ const HOVER_DESKTOP = '(hover: hover) and (min-width: 992px)';
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, IonContent, IonIcon, BarraInferioreComponent],
+  imports: [TestoComponent, NgTemplateOutlet, RouterLink, IonContent, IonIcon, BarraInferioreComponent],
 })
 export class HomePage implements OnDestroy, OnInit {
   readonly menu = MENU;

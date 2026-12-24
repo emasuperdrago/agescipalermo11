@@ -15,6 +15,7 @@ import { BarraInferioreComponent } from '../components/barra-inferiore/barra-inf
 import { LinkUtiliService } from '../services/link-utili';
 import { stiliBranca } from '../services/posti';
 import { LinkUtile, SezioneLink } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /** Il modulo aperto in una sezione: un link nuovo (id null) o uno da cambiare. */
 interface Modulo {
@@ -35,7 +36,7 @@ interface Modulo {
   styleUrls: ['./link-utili.page.scss'],
   standalone: true,
   imports: [
-    NgTemplateOutlet, FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
+    TestoComponent, NgTemplateOutlet, FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
     IonRouterLinkWithHref, IonContent, BarraInferioreComponent,
   ],
 })

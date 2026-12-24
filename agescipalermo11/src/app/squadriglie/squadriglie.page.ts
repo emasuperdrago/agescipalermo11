@@ -13,6 +13,7 @@ import {
 import { BarraInferioreComponent } from '../components/barra-inferiore/barra-inferiore.component';
 import { SquadriglieService } from '../services/squadriglie';
 import { Grido, PaginaSquadriglia } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /**
  * La pagina di una squadriglia: la sua storia, i gridi e i guidoncini conquistati.
@@ -24,7 +25,7 @@ import { Grido, PaginaSquadriglia } from '../../types/models';
   styleUrls: ['./squadriglie.page.scss'],
   standalone: true,
   imports: [
-    FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
+    TestoComponent, FormsModule, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
     IonRouterLinkWithHref, IonContent, BarraInferioreComponent,
   ],
 })

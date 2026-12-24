@@ -18,6 +18,7 @@ import { preparaImmagine } from '../services/immagini';
 import { urlBackend } from '../services/posti';
 import { iconaStoria, paragrafi } from './icone-storia';
 import { Fazzolettone, ParteStoria, TappaStoria } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /**
  * La storia del Gruppo Palermo 11: una linea con le tappe in alto e le parti sotto.
@@ -30,7 +31,7 @@ import { Fazzolettone, ParteStoria, TappaStoria } from '../../types/models';
   styleUrls: ['./storia.page.scss'],
   standalone: true,
   imports: [
-    NgTemplateOutlet, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
+    TestoComponent, NgTemplateOutlet, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
     IonRouterLinkWithHref, IonContent, BarraInferioreComponent, ParteRaccontoComponent,
   ],
 })

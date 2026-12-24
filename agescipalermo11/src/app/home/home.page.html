@@ -138,7 +138,7 @@
                     [attr.aria-label]="'Guarda l\'anteprima di ' + p.didascalia">
               <img class="proposta__foto" [src]="urlFoto(p)" alt="" loading="lazy" />
               <span class="proposta__testo">
-                <strong>{{ p.didascalia }}</strong>
+                <strong><app-testo [t]="p.didascalia" /></strong>
                 <small>
                   @for (e of etichetteDi(p); track e) {
                     <span class="pallino pallino--{{ e }}" aria-hidden="true"></span>
@@ -263,7 +263,7 @@
                 </div>
               </div>
               <div class="storia__corpo">
-                <h3>{{ p.didascalia }}</h3>
+                <h3><app-testo [t]="p.didascalia" /></h3>
               </div>
             </a>
 

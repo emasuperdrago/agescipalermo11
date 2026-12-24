@@ -8,6 +8,7 @@ import {
 import { arrowBackOutline, calendarOutline, chevronBackOutline, chevronForwardOutline, flag } from 'ionicons/icons';
 import { PostService, videoIncorporato, etichetteDi, nomiEtichette } from '../services/post';
 import { Post } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 @Component({
   selector: 'app-dettaglio-post',
@@ -15,7 +16,7 @@ import { Post } from '../../types/models';
   styleUrls: ['./dettaglio-post.page.scss'],
   standalone: true,
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref, IonContent,
+    TestoComponent, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref, IonContent,
   ],
 })
 export class DettaglioPostPage implements OnInit {

@@ -1,10 +1,10 @@
 <section class="scheda" [attr.aria-label]="parte.titolo">
   <h2>
     <ion-icon [icon]="icona" aria-hidden="true"></ion-icon>
-    {{ parte.titolo }}
+    <app-testo [t]="parte.titolo" />
   </h2>
   @for (par of paragrafi; track $index) {
-    <p class="testo">{{ par }}</p>
+    <p class="testo"><app-testo [t]="par" /></p>
   }
   @if (parte.mostra_branche) {
     <div class="branche">
@@ -17,7 +17,7 @@
     </div>
   }
   @if (parte.evidenza) {
-    <blockquote class="evidenza">{{ parte.evidenza }}</blockquote>
+    <blockquote class="evidenza"><app-testo [t]="parte.evidenza" /></blockquote>
   }
   @if (parte.etichette.length) {
     <ul class="etichette">

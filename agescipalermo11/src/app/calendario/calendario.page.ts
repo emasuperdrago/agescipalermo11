@@ -18,6 +18,7 @@ import {
 import { EventoEditorComponent } from '../components/evento-editor/evento-editor.component';
 import { BarraInferioreComponent } from '../components/barra-inferiore/barra-inferiore.component';
 import { EtichettaEvento, Evento } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 const NOMI_MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
   'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -75,7 +76,7 @@ function costruisciGiorni(anno: number, mese: number): Giorno[] {
   styleUrls: ['./calendario.page.scss'],
   standalone: true,
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
+    TestoComponent, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
     IonContent, BarraInferioreComponent,
   ],
 })

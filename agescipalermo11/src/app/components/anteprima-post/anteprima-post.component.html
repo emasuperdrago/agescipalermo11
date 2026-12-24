@@ -24,14 +24,14 @@
         <span class="attesa">In attesa del sì</span>
       </div>
 
-      <h1>{{ post.didascalia }}</h1>
+      <h1><app-testo [t]="post.didascalia" /></h1>
       <p class="firma">
         @if (post.autore) { {{ post.autore }} · }
         {{ quando }}
       </p>
 
       @if (post.testo) {
-        <p class="testo">{{ post.testo }}</p>
+        <p class="testo"><app-testo [t]="post.testo" /></p>
       } @else {
         <p class="testo testo--vuoto">Nessun testo: c'è solo la foto e la didascalia.</p>
       }

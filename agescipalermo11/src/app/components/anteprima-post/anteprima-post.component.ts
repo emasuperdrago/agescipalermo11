@@ -5,6 +5,7 @@ import {
 import { checkmarkCircleOutline, closeOutline, pencilOutline, trashOutline } from 'ionicons/icons';
 import { PostService, etichetteDi, nomeEtichetta, nomiEtichette } from '../../services/post';
 import { Post } from '../../../types/models';
+import { TestoComponent } from '../testo/testo.component';
 
 /**
  * Anteprima di un post proposto da un ragazzo del clan: si vede come verrebbe pubblicato,
@@ -17,7 +18,7 @@ import { Post } from '../../../types/models';
   templateUrl: './anteprima-post.component.html',
   styleUrls: ['./anteprima-post.component.scss'],
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon],
+  imports: [TestoComponent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonIcon],
 })
 export class AnteprimaPostComponent {
   @Input() post!: Post;

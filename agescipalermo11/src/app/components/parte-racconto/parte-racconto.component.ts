@@ -4,6 +4,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { arrowDownOutline, arrowUpOutline, pencilOutline, trashOutline } from 'ionicons/icons';
 import { iconaStoria, paragrafi } from '../../storia/icone-storia';
 import { ParteStoria } from '../../../types/models';
+import { TestoComponent } from '../testo/testo.component';
 
 /**
  * Una parte scritta dai capi (nella storia e nella pagina di Marco): titolo con icona,
@@ -15,7 +16,7 @@ import { ParteStoria } from '../../../types/models';
   templateUrl: './parte-racconto.component.html',
   styleUrls: ['./parte-racconto.component.scss'],
   standalone: true,
-  imports: [RouterLink, IonIcon],
+  imports: [TestoComponent, RouterLink, IonIcon],
 })
 export class ParteRaccontoComponent {
   @Input({ required: true }) parte!: ParteStoria;

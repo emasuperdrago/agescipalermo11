@@ -10,6 +10,7 @@ import { BarraInferioreComponent } from '../components/barra-inferiore/barra-inf
 import { AuthService } from '../services/auth';
 import { ETICHETTE_POST, PostService, etichetteDi, nomeEtichetta, nomiEtichette } from '../services/post';
 import { EtichettaPost, Post } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /** I post di un anno, già in ordine dal più recente. */
 interface AnnoDiPost {
@@ -27,7 +28,7 @@ interface AnnoDiPost {
   styleUrls: ['./archivio.page.scss'],
   standalone: true,
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
+    TestoComponent, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink,
     IonRouterLinkWithHref, IonContent, BarraInferioreComponent,
   ],
 })

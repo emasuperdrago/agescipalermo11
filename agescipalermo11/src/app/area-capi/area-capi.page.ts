@@ -23,6 +23,7 @@ import { PostService } from '../services/post';
 import {
   AnnoScout, Branca, CompleannoOggi, NotificaContenuto, RichiestaIscrizione, StatoRichiesta
 } from '../../types/models';
+import { TestoComponent } from '../components/testo/testo.component';
 
 /**
  * Zona riservata a capi e admin (voce "Capi" della barra in basso).
@@ -35,7 +36,7 @@ import {
   styleUrls: ['./area-capi.page.scss'],
   standalone: true,
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
+    TestoComponent, RouterLink, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonRouterLink, IonRouterLinkWithHref,
     IonContent, BarraInferioreComponent,
   ],
 })

@@ -162,7 +162,7 @@
                   </span>
                 }
               </div>
-              <h4>{{ e.titolo }}</h4>
+              <h4><app-testo [t]="e.titolo" /></h4>
               <p class="evento__dettaglio">
                 <ion-icon [icon]="icone.orario" aria-hidden="true"></ion-icon>
                 {{ orario(e) }}
@@ -174,7 +174,7 @@
                 </p>
               }
               @if (e.descrizione) {
-                <p class="evento__descrizione">{{ e.descrizione }}</p>
+                <p class="evento__descrizione"><app-testo [t]="e.descrizione" /></p>
               }
 
               <!-- Salva l'evento nel calendario del dispositivo (file .ics su Apple, Google Calendar altrove). -->
@@ -230,7 +230,7 @@
                 <small>{{ dataBreve(e).mese }}</small>
               </span>
               <span class="prossimo__testo">
-                <strong>{{ e.titolo }}</strong>
+                <strong><app-testo [t]="e.titolo" /></strong>
                 <small>{{ nomiEtichette(e.etichette) }} · {{ orario(e) }}</small>
               </span>
             </button>
