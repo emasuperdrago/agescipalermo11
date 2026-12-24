@@ -178,6 +178,11 @@ export class PostService {
     return `${backendUrl()}${post.foto_url}`;
   }
 
+  /** La copertina in piccolo, per i riquadri della home e dell'archivio. */
+  urlMiniatura(post: Post): string {
+    return `${this.urlFoto(post)}?l=760`;
+  }
+
   /** Tutte le foto del post, dalla copertina in poi (i post vecchi ne hanno una sola). */
   urlFotoTutte(post: Post): string[] {
     const elenco = post.foto_urls?.length ? post.foto_urls : [post.foto_url];

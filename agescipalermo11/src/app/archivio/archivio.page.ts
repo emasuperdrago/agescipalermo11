@@ -86,7 +86,7 @@ export class ArchivioPage implements OnInit {
   }
 
   urlFoto(post: Post): string {
-    return this.posts.urlFoto(post);
+    return this.posts.urlMiniatura(post);
   }
 
   carica() {

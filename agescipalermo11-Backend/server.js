@@ -312,22 +312,27 @@ const CARTELLE_UPLOADS = new Set(['post', 'post-video', 'profili', 'posti', 'sco
     'fazzolettoni', 'carte', 'peg']);
 const CARTELLE_FIRMATE = new Set(['profili', 'posti', 'scontrini']);
 
-// Gli sfondi della home in una misura leggera: ?l=1280 (telefoni) o ?l=1920 (computer), in WebP.
-// La foto caricata resta intera com'è; la versione piccola si prepara al volo e poi la tiene la
-// cache di Vercel. Se qualcosa non va (o senza ?l) si manda quella intera, dalla rotta qui sotto.
-const LARGHEZZE_SFONDO = ['1280', '1920'];
-app.get('/uploads/sfondi/:file', async (req, res, next) => {
+// Le foto pubbliche in una misura leggera, in WebP: gli sfondi della home con ?l=1280 (telefoni)
+// o ?l=1920 (computer), le miniature dei post con ?l=760 (home e archivio). La foto caricata
+// resta intera com'è; la versione piccola si prepara al volo e poi la tiene la cache di Vercel.
+// Se qualcosa non va (o senza ?l) si manda quella intera, dalla rotta qui sotto.
+const FOTO_LEGGERE = {
+    sfondi: { cartella: CARTELLA_SFONDI, larghezze: ['1280', '1920'], quality: 60 },
+    post: { cartella: CARTELLA_FOTO_POST, larghezze: ['760'], quality: 72 },
+};
+app.get(['/uploads/sfondi/:file', '/uploads/post/:file'], async (req, res, next) => {
     const { file } = req.params;
-    if (!LARGHEZZE_SFONDO.includes(req.query.l) || file !== path.basename(file) || file.startsWith('.')) return next();
+    const { cartella, larghezze, quality } = FOTO_LEGGERE[req.path.split('/')[2]] ?? {};
+    if (!larghezze?.includes(req.query.l) || file !== path.basename(file) || file.startsWith('.')) return next();
     try {
         const sharp = require('sharp');
-        const leggera = await sharp(await archivio.leggi(CARTELLA_SFONDI, file))
-            .rotate().resize({ width: Number(req.query.l), withoutEnlargement: true }).webp({ quality: 60 }).toBuffer();
+        const leggera = await sharp(await archivio.leggi(cartella, file))
+            .rotate().resize({ width: Number(req.query.l), withoutEnlargement: true }).webp({ quality }).toBuffer();
         // Il nome di una foto non si riusa mai per un'altra: si può tenere a lungo.
         res.setHeader('Cache-Control', 'public, max-age=2592000, s-maxage=2592000');
         res.type('image/webp').send(leggera);
     } catch (err) {
-        if (err.code !== 'ENOENT') console.error('Sfondo leggero:', err.message);
+        if (err.code !== 'ENOENT') console.error('Foto leggera:', err.message);
         next();
     }
 });

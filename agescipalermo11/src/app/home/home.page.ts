@@ -237,7 +237,7 @@ export class HomePage implements OnDestroy, OnInit {
   }
 
   urlFoto(post: Post): string {
-    return this.posts.urlFoto(post);
+    return this.posts.urlMiniatura(post);
   }
 
   /** Ricarica la prima pagina (12 post) con il filtro attuale. */
