@@ -1,0 +1,294 @@
+<ion-header class="crea-testata" [class.scura]="tema.voluta()">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="crea-indietro" routerLink="/libretti" routerDirection="back">
+        <ion-icon slot="start" [icon]="icone.indietro"></ion-icon>
+        Libretti
+      </ion-button>
+    </ion-buttons>
+    <div class="crea-titolo">
+      <strong>{{ nome }}</strong>
+      <span role="status">
+        @switch (stato) {
+          @case ('salvato') { Salvato }
+          @case ('conflitto') { Non salvato }
+          @case ('errore') { Non salvato }
+          @default { Salvo… }
+        }
+      </span>
+    </div>
+    <ion-buttons slot="end">
+      <button type="button" class="tondo" (click)="vaiPasso(-1)" [disabled]="!puoAnnullare" aria-label="Annulla" title="Annulla">
+        <ion-icon [icon]="icone.annulla"></ion-icon>
+      </button>
+      <button type="button" class="tondo" (click)="vaiPasso(1)" [disabled]="!puoRipetere" aria-label="Ripeti" title="Ripeti">
+        <ion-icon [icon]="icone.ripeti"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+  @if (dati) {
+    <nav class="crea-schede" aria-label="Schermate">
+      <button type="button" (click)="vai('stile')" [class.on]="scheda === 'stile'" [attr.aria-current]="scheda === 'stile' ? 'page' : null">1. Stile</button>
+      <button type="button" (click)="vai('pagine')" [class.on]="scheda === 'pagine'" [attr.aria-current]="scheda === 'pagine' ? 'page' : null">2. Pagine</button>
+      <button type="button" (click)="vai('stampa')" [class.on]="scheda === 'stampa'" [attr.aria-current]="scheda === 'stampa' ? 'page' : null">3. Stampa</button>
+    </nav>
+  }
+</ion-header>
+
+<ion-content class="crea" [class.scura]="tema.voluta()">
+  @if (errore) {
+    <div class="car avviso"><p role="alert">{{ errore }}</p><button type="button" class="b" (click)="apriLibretto()">Riprova</button></div>
+  } @else if (!dati) {
+    <p class="attesa" aria-busy="true">Apro il libretto…</p>
+  } @else {
+    @if (stato === 'conflitto' || stato === 'errore') {
+      <div class="car avviso" role="alert">
+        <p>{{ messaggioStato }}</p>
+        @if (stato === 'conflitto') {
+          <div class="riga">
+            <button type="button" class="b p" (click)="salvaCopia()">Tieni il mio lavoro come copia</button>
+            <button type="button" class="b" (click)="apriAltra()">Apri la versione salvata</button>
+          </div>
+        } @else { <button type="button" class="b" (click)="salva()">Riprova ora</button> }
+      </div>
+    }
+
+    <!-- ========== 1. Stile ========== -->
+    <section class="area" [hidden]="scheda !== 'stile'" (input)="dopo($event)" (change)="dopo($event)">
+      <div class="car">
+        <label for="nome">Nome del libretto</label>
+        <input id="nome" [(ngModel)]="nome" maxlength="120" autocomplete="off">
+        <div class="griglia">
+          <div><label for="fh">Carattere dei titoli</label>
+            <select id="fh" [(ngModel)]="dati.S.fh" (ngModelChange)="cambiaTitoli()">@for (c of caratteriTitoli; track c) { <option [value]="c">{{ c }}</option> }</select></div>
+          <div><label for="ft">Carattere del testo</label>
+            <select id="ft" [(ngModel)]="dati.S.ft">@for (c of caratteriTesto; track c) { <option [value]="c">{{ c }}</option> }</select></div>
+        </div>
+        <div class="riga colori">
+          <label class="lib"><input type="color" id="S-bg" [(ngModel)]="dati.S.bg"> Sfondo di copertina e retro</label>
+          <label class="lib"><input type="color" id="S-fg" [(ngModel)]="dati.S.fg"> Scritte e disegno di copertina</label>
+          <label class="lib"><input type="checkbox" id="colori" [(ngModel)]="dati.colori"> Interno a colori</label>
+        </div>
+      </div>
+      <div class="stili">
+        @for (s of stili; track s.k) {
+          <article class="car" [class.on]="s.k === dati.stile">
+            <div class="cop">
+              @if (viste[s.k]; as v) { <app-foglio [html]="v.cop" [larga]="largaStile" /><app-foglio [html]="v.pag" [larga]="largaStile" /> }
+            </div>
+            <h2>{{ s.nome }}</h2>
+            <p>{{ s.dice }}</p>
+            <button type="button" class="b" [class.p]="s.k === dati.stile" (click)="usaStile(s.k)">{{ s.k === dati.stile ? 'In uso' : 'Usa questo' }}</button>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- ========== 2. Pagine ========== -->
+    <section class="area ed" [hidden]="scheda !== 'pagine'">
+      <div class="mini">
+        @for (m of mini; track $index; let i = $index) {
+          <button type="button" class="m" [class.on]="esito.pagine[$index]._o === sel" (click)="apriPagina(esito.pagine[$index]._o)"
+                  [attr.aria-current]="esito.pagine[$index]._o === sel ? 'true' : null">
+            <app-foglio [html]="m.html" [larga]="104" aria-hidden="true" />{{ m.nome }}
+          </button>
+          @if (i === mini.length - 2) {
+            <button type="button" class="b p agg" (click)="aggiungiPagina(false)"><ion-icon [icon]="icone.aggiungi" aria-hidden="true"></ion-icon> Aggiungi pagina</button>
+          }
+        }
+      </div>
+
+      <div class="car modulo" (input)="dopo($event)" (change)="dopo($event)">
+        <h2>{{ titoloModulo }}</h2>
+        @if (p.tipo === 'pag') {
+          <label for="sopra">Sopra il titolo (per esempio il giorno)</label>
+          <input id="sopra" [(ngModel)]="p.sopra" maxlength="500">
+        }
+        <label for="titolo">Titolo</label>
+        <input id="titolo" [(ngModel)]="p.titolo" maxlength="500">
+        @if (p.tipo !== 'pag') {
+          <label for="info">{{ p.tipo === 'cop' ? 'Date e luogo' : 'Scritta in basso' }}</label>
+          <input id="info" [(ngModel)]="p.info" maxlength="500">
+        }
+
+        @for (b of p.testi; track $index; let j = $index) {
+          <div class="riga testa"><span class="et">Testo{{ p.testi.length > 1 ? ' ' + (j + 1) : '' }}</span>
+            <button type="button" class="b" (click)="apriCanti(j)"><ion-icon [icon]="icone.canto" aria-hidden="true"></ion-icon> Dal canzoniere</button></div>
+          <input [id]="'h' + j" [(ngModel)]="b.h" maxlength="500" placeholder="Titoletto (facoltativo)" aria-label="Titoletto">
+          <textarea [id]="'x' + j" [(ngModel)]="b.t" [maxlength]="maxTesto" rows="7" aria-label="Testo" [attr.aria-describedby]="j ? null : 'aiuto-testo'"></textarea>
+          @if (!j) { <small id="aiuto-testo">Una riga vuota divide i paragrafi. Per il grassetto: **così**.</small> }
+        }
+        @if (p.tipo === 'pag') {
+          <button type="button" class="b" (click)="secondoTesto(p.testi.length < 2)">{{ p.testi.length < 2 ? '+ Secondo testo' : 'Togli il secondo testo' }}</button>
+        }
+
+        <span class="et">Immagini</span>
+        <div class="riga">
+          @for (i of p.img; track $index; let j = $index) {
+            <span class="miniatura"><img [src]="urlImmagine(i.id)" alt=""><button type="button" class="b" (click)="togliImmagine(j)" [attr.aria-label]="'Togli immagine ' + (j + 1)"><ion-icon [icon]="icone.chiudi"></ion-icon></button></span>
+          }
+          <label class="b carica"><input #file type="file" accept="image/*" multiple (input)="$event.stopPropagation()" (change)="$event.stopPropagation(); carica(file)">
+            {{ caricoImmagini ? 'Carico…' : 'Carica immagini' }}</label>
+        </div>
+        @if (avvisoImmagini) { <p class="errore" role="alert">{{ avvisoImmagini }}</p> }
+        @if (p.img.length > 1) { <small>Le sistema il sito. Poi puoi spostarle tu.</small> }
+        @if (p.img.length === 1) { <label class="lib"><input type="checkbox" id="intera" [(ngModel)]="p.intera" (ngModelChange)="cambiaIntera()"> A pagina intera</label> }
+        @if (p.tipo === 'cop' && !p.img.length) { <label class="lib"><input type="checkbox" id="vuota" [(ngModel)]="p.vuota"> Senza disegno</label> }
+
+        @if (p.tipo === 'pag') {
+          <div class="griglia">
+            <div><label for="spazio">Spazio per scrivere</label>
+              <select id="spazio" [(ngModel)]="p.spazio" (ngModelChange)="cambiaSpazio()">@for (s of spazi; track s.valore) { <option [value]="s.valore">{{ s.nome }}</option> }</select></div>
+            @if (p.spazio === 'riquadri') {
+              <div><label for="n">Quanti riquadri</label>
+                <select id="n" [(ngModel)]="p.n" (ngModelChange)="sciolta()">@for (n of [1, 2, 3, 4]; track n) { <option [ngValue]="n">{{ n }}</option> }</select></div>
+            }
+            <div><label for="disp">Disposizione</label>
+              <select id="disp" [(ngModel)]="p.disp" (ngModelChange)="sciolta()"><option value="auto">Decide il sito</option><option value="uno">Una colonna</option><option value="due">Due colonne</option></select></div>
+          </div>
+        } @else {
+          <label for="logo">Logo in alto</label>
+          <select id="logo" [(ngModel)]="p.logo"><option value="destra">A destra</option><option value="sinistra">A sinistra</option>
+            @if (p.tipo === 'retro' || p.intera) { <option value="">Nessuno</option> }</select>
+          @if (p.tipo === 'cop') { <label class="lib"><input type="checkbox" id="chi" [(ngModel)]="p.chi"> Riga «Il libretto di ____»</label> }
+        }
+
+        <span class="et">Colori</span>
+        <div class="riga colori">
+          <label class="lib"><input type="color" id="bg" [ngModel]="sfondoDi(p)" (ngModelChange)="p.bg = $event"> Sfondo</label>
+          @if (p.tipo !== 'pag') { <label class="lib"><input type="color" id="fg" [ngModel]="inchiostroDi(p)" (ngModelChange)="p.fg = $event"> Scritte e disegno</label> }
+          @if (p.bg || p.fg) { <button type="button" class="b" (click)="coloriDiPrima()">{{ p.tipo === 'pag' ? 'Torna bianco' : 'Torna ai colori dello stile' }}</button> }
+          @if (p.tipo === 'pag' && p.bg) { <button type="button" class="b" (click)="sfondoATutte()">Usa su tutte le pagine interne</button> }
+        </div>
+
+        <span class="et">Aggiungi un segno</span>
+        <div class="riga">
+          <button type="button" class="b" (click)="aggiungiSegno('freccia')">→ Freccia</button>
+          <button type="button" class="b" (click)="aggiungiSegno('arco')">⤵ Arco con freccia</button>
+          <button type="button" class="b" (click)="aggiungiSegno('riquadro')">▢ Riquadro</button>
+          <button type="button" class="b" (click)="formeAperte = !formeAperte" [attr.aria-expanded]="formeAperte">★ Forme</button>
+        </div>
+        @if (formeAperte) {
+          <div class="figure">
+            @for (g of figure; track g.k) {
+              <button type="button" (click)="aggiungiSegno('forma', g.k)"><svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="g.d" /></svg>{{ g.nome }}</button>
+            }
+          </div>
+        }
+
+        <div class="riga fine">
+          @if (p.tipo === 'pag') {
+            <button type="button" class="b" (click)="sposta(-1)">Sposta prima</button>
+            <button type="button" class="b" (click)="sposta(1)">Sposta dopo</button>
+            <button type="button" class="b" (click)="duplicaPagina()">Duplica</button>
+            <button type="button" class="b" (click)="togliPagina()">Togli pagina</button>
+          }
+          @if (p.tipo !== 'retro') { <button type="button" class="b p" (click)="aggiungiPagina(true)">Pagina successiva</button> }
+        </div>
+      </div>
+
+      <div class="vista">
+        <div class="dice" role="status">
+          <label for="carattere">Carattere di tutto il libretto
+            <select id="carattere" [ngModel]="dati.carattere" (ngModelChange)="scegliCarattere($event)">
+              <option [ngValue]="0">Decide il sito</option>
+              @for (c of misure; track c) { <option [ngValue]="c">{{ conVirgola(c) }}</option> }
+            </select></label>
+          @for (a of esito.avvisi; track a.testo) {
+            <p>{{ a.testo }} @if (a.pulsante) { <button type="button" class="b" (click)="rispondi(a)">{{ a.pulsante }}</button> }</p>
+          }
+        </div>
+        <div class="palco" #palco [style.width.px]="larga">
+          @for (g of grandi; track $index) { <app-foglio [html]="g.html" [larga]="larga" /> }
+        </div>
+
+        <div class="attrezzi" (input)="dopo($event)" (change)="dopo($event)">
+          @if (f; as f) {
+            <div class="riga">
+              <b>{{ nomeSegno(f) }}</b>
+              <select id="st" aria-label="Tratto" [(ngModel)]="f.st" (ngModelChange)="cambiaSegno()">@for (t of tratti; track t.valore) { <option [value]="t.valore">{{ t.nome }}</option> }</select>
+              <select id="sp" aria-label="Spessore" [(ngModel)]="f.sp" (ngModelChange)="cambiaSegno()">@for (t of spessori; track t.valore) { <option [ngValue]="t.valore">{{ t.nome }}</option> }</select>
+              @if (f.tipo === 'riquadro') { <label class="lib"><input type="checkbox" id="tondo" [(ngModel)]="f.tondo" (ngModelChange)="cambiaSegno()"> Angoli tondi</label> }
+              @if (!haDentro(f)) {
+                <select id="punta" aria-label="Punta" [(ngModel)]="f.punta" (ngModelChange)="cambiaSegno()"><option value="una">Una punta</option><option value="due">Due punte</option><option value="no">Senza punta</option></select>
+              }
+              <label class="lib"><input type="color" id="f-colore" [ngModel]="f.colore || inchiostroDi(p)" (ngModelChange)="f.colore = $event; cambiaSegno()"> {{ haDentro(f) ? 'Bordo' : 'Colore' }}</label>
+              @if (f.colore) { <button type="button" class="b" (click)="f.colore = ''; cambiaSegno(); dopo()">Colore del testo</button> }
+              @if (haDentro(f)) {
+                <label class="lib"><input type="checkbox" id="riempi" [ngModel]="!!f.pieno" (ngModelChange)="riempi($event)"> Riempi</label>
+                @if (f.pieno) {
+                  <label class="lib"><input type="color" id="f-pieno" [(ngModel)]="f.pieno" (ngModelChange)="cambiaSegno()"> Dentro</label>
+                  <label class="lib"><input type="checkbox" id="dietro" [(ngModel)]="f.dietro" (ngModelChange)="cambiaSegno()"> Dietro al testo</label>
+                }
+              }
+              <button type="button" class="b" (click)="duplicaSegno()">Duplica</button>
+              <button type="button" class="b" (click)="togliSegno()">Togli</button>
+            </div>
+            <small>{{ haDentro(f) ? 'Trascina gli angoli per la misura, il bordo per spostarlo.' : f.tipo === 'arco' ? 'Il pallino pieno cambia la curva; gli altri due sono le estremità.' : 'Trascina le due estremità, o la linea per spostarla.' }}</small>
+          } @else if (scelto) {
+            <div class="riga">
+              <b>{{ nomeScelto }}</b><span>{{ quanto }}</span>
+              <button type="button" class="b" (click)="ingrandisci(1)">Più grande</button>
+              <button type="button" class="b" (click)="ingrandisci(-1)">Più piccolo</button>
+              @if (p.pos[scelto]) { <button type="button" class="b" (click)="rimetti(false)">Rimetti a posto</button> }
+              @if (mossi > 1) { <button type="button" class="b" (click)="rimetti(true)">Rimetti a posto tutta la pagina</button> }
+            </div>
+            <small>Trascina un angolo per la misura{{ scritta ? ', un lato per la larghezza' : '' }}.</small>
+            @if (esce) { <p class="errore">Esce dalla pagina: in stampa verrebbe tagliato.</p> }
+          } @else {
+            <div class="riga"><span>Tocca un titolo, un testo, un’immagine o un segno, poi trascinalo dove vuoi o cambiane la misura.</span>
+              @if (mossi) { <button type="button" class="b" (click)="rimetti(true)">Rimetti a posto tutta la pagina</button> }</div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. Stampa ========== -->
+    @if (scheda === 'stampa') {
+      <section class="area stampa">
+        @if (esito.pagine.length % 4) {
+          <div class="car avviso"><p>Le pagine sono {{ esito.pagine.length }}. Per un libretto piegato e pinzato devono essere un multiplo di 4: ne mancano {{ 4 - esito.pagine.length % 4 }}. Aggiungile da «Pagine» prima di stampare.</p></div>
+        }
+        <div class="car">
+          <h2>Per la copisteria</h2>
+          <p>Pagine singole A5 con 3 mm in più per lato. La linea rosa è dove si taglia: lo sfondo continua oltre, così non restano bordi bianchi.</p>
+          <button type="button" class="b p" (click)="scarica('copisteria')" [disabled]="pdf"><ion-icon [icon]="icone.scarica" aria-hidden="true"></ion-icon> {{ pdf?.tipo === 'copisteria' ? 'Preparo pagina ' + pdf!.pagina + ' di ' + esito.pagine.length + '…' : 'Scarica per la copisteria' }}</button>
+          <div class="taglio" [style.background]="coloreCopertina"><app-foglio [html]="conAbbondanza" [larga]="296" /><i></i></div>
+        </div>
+        <div class="car">
+          <h2>Da leggere o mandare</h2>
+          <p>Le pagine A5 una dopo l’altra, senza i 3 mm in più. Utile per ricontrollarlo prima di stampare.</p>
+          <button type="button" class="b" (click)="scarica('leggere')" [disabled]="pdf"><ion-icon [icon]="icone.scarica" aria-hidden="true"></ion-icon> {{ pdf?.tipo === 'leggere' ? 'Preparo pagina ' + pdf!.pagina + ' di ' + esito.pagine.length + '…' : 'Scarica A5' }}</button>
+        </div>
+        <div class="car">
+          <h2>Per stamparlo da voi</h2>
+          <p>Fogli A4 da stampare fronte/retro (capovolgi sul lato corto) e piegare a metà. Le pagine sono già accoppiate nell’ordine giusto.</p>
+          <button type="button" class="b" (click)="scarica('piegare')" [disabled]="pdf || esito.pagine.length % 4"><ion-icon [icon]="icone.scarica" aria-hidden="true"></ion-icon> {{ pdf?.tipo === 'piegare' ? 'Preparo pagina ' + pdf!.pagina + ' di ' + esito.pagine.length + '…' : 'Scarica A4 da piegare' }}</button>
+          <div class="fogli">
+            @for (g of fogli; track $index) {
+              <figure><figcaption>{{ g.titolo }}</figcaption><div class="a4"><app-foglio [html]="g.a" [larga]="146" /><app-foglio [html]="g.b" [larga]="146" /></div></figure>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  }
+</ion-content>
+
+<!-- ========== Canzoniere ========== -->
+@if (cantiPer !== null) {
+  <div class="crea-velo" [class.scura]="tema.voluta()" (click)="cantiPer = null" (keydown.escape)="cantiPer = null">
+    <div class="canti" role="dialog" aria-modal="true" aria-labelledby="titolo-canti" (click)="$event.stopPropagation()">
+      <div class="riga testa"><h2 id="titolo-canti">Dal canzoniere</h2>
+        <button type="button" class="tondo" (click)="cantiPer = null" aria-label="Chiudi"><ion-icon [icon]="icone.chiudi"></ion-icon></button></div>
+      <input id="cerca-canto" type="search" [(ngModel)]="cercaCanto" (ngModelChange)="cercaCanti(300)" placeholder="Cerca un titolo o una frase" aria-label="Cerca un canto" autocomplete="off">
+      @if (cantiErrore) { <p class="errore" role="alert">{{ cantiErrore }}</p> }
+      <ul [attr.aria-busy]="cantiInCorso">
+        @for (c of canti; track c.id) {
+          <li><button type="button" (click)="prendiCanto(c)"><strong>{{ c.titolo }}</strong><small>{{ nomeSezione(c.sezione) }}</small></button></li>
+        } @empty { @if (!cantiInCorso && !cantiErrore) { <li class="vuoto">Nessun canto trovato.</li> } }
+      </ul>
+      <small>Il testo si copia nel libretto senza accordi: puoi cambiarlo, il canzoniere resta com’è.</small>
+    </div>
+  </div>
+}

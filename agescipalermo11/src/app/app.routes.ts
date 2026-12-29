@@ -142,6 +142,18 @@ export const routes: Routes = [
     canActivate: [ruoloGuard('capo', 'admin')],
     loadComponent: () => import('./area-capi/area-capi.page').then(m => m.AreaCapiPage)
   },
+  // Zona capi: i libretti da comporre e stampare (campo, VdB, uscite…).
+  {
+    path: 'libretti',
+    canActivate: [ruoloGuard('capo', 'admin')],
+    loadComponent: () => import('./crea-libretto/elenco/elenco.page').then(m => m.ElencoLibrettiPage)
+  },
+  {
+    path: 'libretti/:id',
+    canActivate: [ruoloGuard('capo', 'admin')],
+    canDeactivate: [(pagina: { puoUscire(): Promise<boolean> }) => pagina.puoUscire()],
+    loadComponent: () => import('./crea-libretto/editor/editor.page').then(m => m.EditorLibrettoPage)
+  },
   // Zona capi: i ragazzi della propria branca con le quote, e la cassa.
   {
     path: 'gestione-ragazzi',

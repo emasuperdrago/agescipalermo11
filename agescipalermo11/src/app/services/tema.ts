@@ -104,6 +104,9 @@ export class TemaService {
   readonly scelta = signal<Tema>(this.leggi());
   /** La notte è accesa adesso (per la scelta o perché lo chiede il telefono). */
   readonly notte = signal(false);
+  /** La notte che chi guarda vuole, anche dove il filtro è sospeso (vedi `sospendi`). */
+  readonly voluta = signal(false);
+  private sospesaDa = new Set<object>();
 
   private schermoScuro = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
   private avviato = false;
@@ -148,8 +151,19 @@ export class TemaService {
     return 'auto';
   }
 
+  /**
+   * Una pagina che ha già i suoi colori della notte (l'editor dei libretti, dove i colori devono
+   * essere quelli della stampa) spegne il filtro finché è aperta. Guarda `voluta` per sapere se è notte.
+   */
+  sospendi(chi: object, si: boolean) {
+    if (si) this.sospesaDa.add(chi); else this.sospesaDa.delete(chi);
+    this.applica();
+  }
+
   private applica() {
-    const notte = this.scelta() === 'scuro' || (this.scelta() === 'auto' && !!this.schermoScuro?.matches);
+    const voluta = this.scelta() === 'scuro' || (this.scelta() === 'auto' && !!this.schermoScuro?.matches);
+    this.voluta.set(voluta);
+    const notte = voluta && !this.sospesaDa.size;
     if (notte === this.notte() && document.documentElement.classList.contains('notte') === notte && this.avviato) return;
     this.avviato = true;
     this.notte.set(notte);
@@ -161,7 +175,7 @@ export class TemaService {
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    meta.content = notte ? BARRA.scuro : BARRA.chiaro;
+    meta.content = voluta ? BARRA.scuro : BARRA.chiaro;
   }
 
   // ---------- I ruoli degli elementi, di notte ----------

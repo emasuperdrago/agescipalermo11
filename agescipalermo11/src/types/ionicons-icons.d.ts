@@ -38,7 +38,9 @@ declare module 'ionicons/icons' {
   export const codeSlashOutline: string;
   export const compassOutline: string;
   export const constructOutline: string;
+  export const copyOutline: string;
   export const createOutline: string;
+  export const arrowRedoOutline: string;
   export const cubeOutline: string;
   export const documentOutline: string;
   export const documentTextOutline: string;

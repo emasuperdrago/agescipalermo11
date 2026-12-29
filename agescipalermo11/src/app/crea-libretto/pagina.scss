@@ -1,0 +1,75 @@
+// La pagina del libretto (A5, 592 × 840 punti = 4 per millimetro). Non sta sotto a nessuna pagina del
+// sito: si disegna anche fuori dallo schermo, per misurarla e per fare il PDF (vedi disegno.ts).
+// Attenzione: quello che si aggiunge qui (bordi, sfondi, linee) va disegnato anche in pdf.ts.
+
+.libretto-banco { position: fixed; left: -9999px; top: 0; width: 592px; visibility: hidden; pointer-events: none; contain: layout style; }
+
+.lpg {
+  --pt: 1.411px; // un punto tipografico, in punti della pagina
+  position: relative; isolation: isolate; width: 592px; height: 840px; overflow: hidden;
+  background: var(--bg); color: var(--tc);
+  font-family: var(--ft), serif; font-weight: 400; font-style: normal; letter-spacing: normal; text-align: left;
+  font-variant-ligatures: none; font-synthesis: none; text-size-adjust: none; -webkit-text-size-adjust: none;
+
+  h1, h4, p { font-family: inherit; line-height: inherit; color: inherit; letter-spacing: normal; }
+  img { max-width: none; border: 0; border-radius: 0; }
+  svg { overflow: visible; vertical-align: top; }
+  b { font-weight: 700; }
+
+  // Chi sta sopra a chi: le forme "dietro", le scritte, le immagini, i segni (pdf.ts segue questi z-index).
+  [data-m] { position: relative; z-index: 1; }
+  img[data-m], .sp[data-m] { z-index: 2; }
+  .im.piena img[data-m] { z-index: 0; }
+
+  // Con l'abbondanza (stampa in copisteria) le foto a pagina intera escono di 3 mm per lato.
+  &.abbondante { overflow: visible; .im.piena { inset: -12px; } }
+
+  .dentro { position: absolute; inset: 48px 48px 60px; display: flex; flex-direction: column; gap: 16px; }
+  .tit { font: var(--peso) calc(var(--tt) * var(--pt)) / 1.15 var(--fh), serif; text-align: center; color: var(--ct); text-wrap: balance; overflow-wrap: anywhere; }
+  .tit small { display: block; margin-bottom: 4px; font-size: .72em; font-weight: 400; color: var(--tc); }
+  .corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; font-size: calc(var(--c) * var(--pt)); line-height: 1.32; text-align: var(--al); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / var(--gc, 1fr 1fr); gap: 24px; }
+  .cols--basse { flex: none; grid-template-rows: auto; }
+  .col { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .posto { position: relative; flex: none; max-width: 100%; }
+  .posto--largo { align-self: stretch; }
+
+  .tx { flex-shrink: 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .tx.g { column-count: 2; column-gap: 24px; }
+  .tx h4 { margin: 0 0 6px; font-size: 1.08em; font-weight: 700; text-align: center; color: var(--ct); white-space: normal; break-after: avoid; }
+  .tx h4 span { text-decoration: var(--sott); text-decoration-thickness: .06em; text-underline-offset: .12em; text-decoration-skip-ink: none; }
+  .tx p { margin: 0 0 .8em; font-size: 1em; }
+  .tx p:last-child { margin: 0; }
+  .tx .rit { font-weight: 700; break-inside: avoid; }
+
+  .im { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .im.molte { min-height: 170px; }
+  .im .ri { display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .im img { flex: none; object-fit: contain; }
+  .im.piena { position: absolute; inset: 0; min-height: 0; display: block; }
+  .im.piena img { width: 100%; height: 100%; object-fit: cover; }
+  &.bn .im img { filter: grayscale(1); }
+
+  .sp { flex: 1 1 0; min-height: 170px; }
+  .sp > svg, .dis svg { display: block; width: 100%; height: 100%; }
+  .righe { height: 100%; background: repeating-linear-gradient(transparent 0 33px, currentColor 33px 35px); }
+  .riquadri { height: 100%; display: grid; gap: 26px; padding: 8px; }
+  .riq { border: 3px dashed currentColor; border-radius: 22px; }
+
+  .n { position: absolute; left: 0; right: 0; bottom: 26px; font: 700 14px/1.5 var(--ft), serif; text-align: center; }
+  .n.linea { left: 48px; right: 48px; bottom: 20px; padding-top: 7px; border-top: 2px solid var(--ct); }
+
+  .fo { position: absolute; inset: 0; width: 592px; height: 840px; pointer-events: none; }
+  .fo.sopra { z-index: 3; }
+
+  // Copertina e retro
+  .logo { position: absolute; top: 34px; width: 88px; height: auto; }
+  .logo--tondo { height: 88px; padding: 9px; background: #fff; border-radius: 50%; object-fit: contain; }
+  .int { position: absolute; inset: 140px 44px 50px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  h1 { margin: 0; font: var(--peso) calc(var(--tt) * 1.75 * var(--pt)) / 1.05 var(--fh), serif; text-wrap: balance; overflow-wrap: anywhere; }
+  .dis { flex: 1; width: 100%; min-height: 0; }
+  .dis > div { height: 100%; min-height: 0; }
+  .info { font-size: 22px; font-weight: 700; line-height: 1.35; }
+  .chi { align-self: stretch; display: flex; align-items: flex-end; gap: 10px; font-size: 21px; font-weight: 700; line-height: 1.35; }
+  .chi i { flex: 1; margin-bottom: 6px; border-bottom: 3px dashed currentColor; }
+}

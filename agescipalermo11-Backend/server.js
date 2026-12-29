@@ -177,6 +177,7 @@ function limiteCorpo(req) {
     if (p.startsWith('/api/post')) return 30 * MB;
     if (ROTTE_CON_FOTO.some(r => p.startsWith(r))) return 10 * MB;
     if (p.startsWith('/api/utenti/importa')) return 2 * MB;
+    if (p.startsWith('/api/libretti')) return 8 * MB;
     return 100 * 1024;
 }
 /** Il nome che può avere un caricamento di questo utente (e di nessun altro). */
@@ -212,6 +213,7 @@ app.use(async (req, res, next) => {
 app.use('/api/post', express.json({ limit: '30mb', inflate: false }));
 app.use(ROTTE_CON_FOTO, express.json({ limit: '10mb', inflate: false }));
 app.use('/api/utenti/importa', express.json({ limit: '2mb', inflate: false }));
+app.use('/api/libretti', express.json({ limit: '2mb', inflate: false }));
 app.use(express.json({ limit: '100kb', inflate: false }));
 // Nessuna pagina manda moduli classici: basta poco, e senza l'analisi "estesa" (che usa qs).
 app.use(express.urlencoded({ limit: '20kb', extended: false, inflate: false }));
@@ -6912,6 +6914,11 @@ app.delete('/api/link-utili/:id', verificaRuolo('capo', 'admin'), async (req, re
     } catch (err) {
         erroreInterno(res, err);
     }
+});
+
+// ---------- Crea libretto (solo capi): vedi libretti.js ----------
+require('./libretti')(app, {
+    verificaRuolo, dbGet, dbAll, dbRun, erroreInterno, archivio, cripta, criptaFile, decriptaFile, ogniGiorno,
 });
 
 // ---------- Lavori di ogni giorno, chiamati dal Cron di Vercel ----------

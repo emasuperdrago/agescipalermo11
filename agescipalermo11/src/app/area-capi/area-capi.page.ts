@@ -9,7 +9,7 @@ import {
 import {
   archiveOutline, arrowBackOutline, bookOutline, homeOutline, arrowUndoOutline, calendarNumberOutline, callOutline,
   cashOutline, checkmarkCircleOutline, chevronForwardOutline, closeCircleOutline,
-  cloudUploadOutline, downloadOutline, idCardOutline, imageOutline, mailOutline, mapOutline,
+  cloudUploadOutline, createOutline, downloadOutline, idCardOutline, imageOutline, mailOutline, mapOutline,
   musicalNotesOutline, newspaperOutline, notificationsOutline, peopleCircleOutline, peopleOutline,
   personAddOutline, refreshOutline, schoolOutline, shieldCheckmarkOutline, trashOutline,
   walletOutline
@@ -51,7 +51,7 @@ export class AreaCapiPage implements OnInit {
     accetta: checkmarkCircleOutline, rifiuta: closeCircleOutline, excel: downloadOutline,
     ragazzi: peopleOutline, cassa: walletOutline, quote: cashOutline, anno: calendarNumberOutline,
     comunita: shieldCheckmarkOutline, posto: mapOutline, canto: musicalNotesOutline, post: newspaperOutline,
-    foto: imageOutline,
+    foto: imageOutline, libretto: createOutline,
   };
   readonly nomeBranca = nomeBranca;
   readonly stiliBranca = stiliBranca;

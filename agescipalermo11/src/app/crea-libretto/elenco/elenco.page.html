@@ -1,0 +1,76 @@
+<ion-header class="testata-pagina">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="indietro" routerLink="/area-capi" routerDirection="back">
+        <ion-icon slot="start" [icon]="icone.indietro"></ion-icon>
+        Capi
+      </ion-button>
+    </ion-buttons>
+    <a class="marchio" slot="end" routerLink="/home" routerDirection="back" aria-label="Palermo 11: torna alla home">
+      <span class="marchio__testo">
+        <strong>Palermo 11</strong>
+        <small>-Gruppo Scout-</small>
+      </span>
+      <img src="assets/icone/pa11-192.png" alt="" width="192" height="192" />
+    </a>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="libretti">
+
+  <header class="copertina">
+    <div class="copertina__contenuto">
+      <h1>Crea libretto</h1>
+      <p>
+        <ion-icon [icon]="icone.libretto" aria-hidden="true"></ion-icon>
+        Per campi, VdB, uscite: scrivi le pagine, il sito le impagina e prepara la stampa
+      </p>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <form class="nuovo" (ngSubmit)="crea()">
+      <label for="nome-libretto">Un libretto nuovo</label>
+      <div class="nuovo__riga">
+        <input id="nome-libretto" name="nome" [(ngModel)]="nome" maxlength="120" autocomplete="off" placeholder="Come si chiama? Es. Campo estivo di reparto" />
+        <button type="submit" [disabled]="!nome.trim() || occupato">
+          <ion-icon [icon]="icone.aggiungi" aria-hidden="true"></ion-icon> Crea
+        </button>
+      </div>
+    </form>
+
+    @if (errore) {
+      <p class="avviso-errore" role="alert">{{ errore }}</p>
+    } @else if (caricamento) {
+      <div class="scheletro" aria-busy="true"></div>
+    } @else if (!libretti.length) {
+      <p class="vuota">Ancora nessun libretto: dai un nome al primo e parti dalla copertina.</p>
+    } @else {
+      <ul class="elenco">
+        @for (l of libretti; track l.id) {
+          <li class="voce">
+            <a class="voce__link" [routerLink]="['/libretti', l.id]">
+              <span class="voce__icona" aria-hidden="true"><ion-icon [icon]="icone.libretto"></ion-icon></span>
+              <span>
+                <strong><app-testo [t]="l.nome" /></strong>
+                <small>{{ l.pagine }} pagine · {{ quando(l) }}@if (l.autore) {, {{ l.autore }}}</small>
+              </span>
+            </a>
+            <span class="voce__azioni">
+              <button type="button" (click)="duplica(l)" [disabled]="occupato" [attr.aria-label]="'Duplica ' + l.nome" title="Duplica">
+                <ion-icon [icon]="icone.duplica"></ion-icon>
+              </button>
+              <button type="button" class="togli" (click)="elimina(l)" [disabled]="occupato" [attr.aria-label]="'Elimina ' + l.nome" title="Elimina">
+                <ion-icon [icon]="icone.elimina"></ion-icon>
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="nota">Li vedono solo i capi. Per rifare quello dell'anno scorso, duplicalo e cambia la copia.</p>
+    }
+  </div>
+
+</ion-content>
+
+<app-barra-inferiore />

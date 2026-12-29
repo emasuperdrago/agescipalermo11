@@ -158,6 +158,28 @@ const TABELLE = [
         data_modifica TEXT NOT NULL DEFAULT ${ADESSO}
     )`,
 
+    // "Crea libretto" (solo capi): nome e contenuto (JSON) cifrati. `versione` cresce a ogni
+    // salvataggio: così due capi che lavorano insieme non si cancellano il lavoro a vicenda.
+    `CREATE TABLE IF NOT EXISTS libretto (
+        id SERIAL PRIMARY KEY,
+        nome TEXT NOT NULL,
+        dati TEXT NOT NULL,
+        pagine INTEGER NOT NULL DEFAULT 2,
+        versione INTEGER NOT NULL DEFAULT 1,
+        rif_autore INTEGER REFERENCES utenti(id) ON DELETE SET NULL,
+        rif_modificato_da INTEGER REFERENCES utenti(id) ON DELETE SET NULL,
+        data_creazione TEXT NOT NULL DEFAULT ${ADESSO},
+        data_modifica TEXT NOT NULL DEFAULT ${ADESSO}
+    )`,
+    // Le immagini dei libretti: il file sta cifrato fuori dalle cartelle pubbliche.
+    `CREATE TABLE IF NOT EXISTS libretto_immagine (
+        id TEXT PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        dimensione INTEGER NOT NULL,
+        rif_autore INTEGER REFERENCES utenti(id) ON DELETE SET NULL,
+        data_creazione TEXT NOT NULL DEFAULT ${ADESSO}
+    )`,
+
     // PEG, Progetto Educativo di Gruppo: come la Carta di Clan, un PDF in vigore e l'archivio.
     `CREATE TABLE IF NOT EXISTS peg (
         id SERIAL PRIMARY KEY,

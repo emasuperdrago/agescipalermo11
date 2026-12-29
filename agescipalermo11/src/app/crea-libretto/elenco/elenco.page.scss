@@ -1,0 +1,75 @@
+@use '../../../theme/variables' as *;
+@use '../../../theme/testata' as *;
+@use '../../../theme/telefono-pagine' as *;
+
+@include testata-pagina;
+
+.libretti { --background: #{$page}; font-family: 'Poppins', sans-serif; }
+
+.copertina {
+  padding: 18px 20px 62px;
+  color: $white;
+  background: radial-gradient(rgba(255, 255, 255, .16) 1.5px, transparent 1.7px) 0 0 / 20px 20px, $sfumatura-viola;
+
+  @media (min-width: 768px) { padding: 26px 32px 78px; }
+
+  &__contenuto { max-width: 860px; margin: 0 auto; }
+  h1 { margin: 0 0 2px; font-size: clamp(1.5rem, 4.5vw, 2.1rem); font-weight: 800; }
+  p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .85rem; opacity: .9; }
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+  margin: -44px auto 0;
+  padding: 0 12px 32px;
+
+  @media (min-width: 768px) { margin-top: -56px; padding: 0 24px 48px; }
+}
+
+.nuovo, .voce, .vuota, .scheletro { border-radius: 22px; background: $white; box-shadow: 0 12px 30px rgba($dark, .07); }
+
+.nuovo {
+  padding: 18px 16px;
+
+  label { display: block; margin-bottom: 8px; font-weight: 700; color: $viola; }
+  &__riga { display: flex; flex-wrap: wrap; gap: 10px; }
+  input { flex: 1 1 220px; min-width: 0; padding: 11px 14px; border: 1.5px solid $slate-200; border-radius: 14px; font-size: 1rem; color: $dark; background: $white; }
+  button {
+    display: inline-flex; align-items: center; gap: 6px; padding: 11px 22px; border: 0; border-radius: 999px;
+    background: $sfumatura-viola; color: $white; font-weight: 700;
+    &:disabled { opacity: .5; }
+  }
+}
+
+.elenco { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.voce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+
+  &__link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; color: $dark; text-decoration: none; }
+  &__link strong { display: block; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+  &__link small { color: $slate-600; font-size: .8rem; }
+  &__icona { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: rgba($viola-l, .2); color: $viola; font-size: 1.3rem; }
+  &__azioni { display: flex; gap: 6px; }
+  &__azioni button {
+    display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%;
+    background: $slate-100; color: $viola; font-size: 1.15rem;
+    &:disabled { opacity: .5; }
+  }
+  &__azioni .togli { color: #C62828; }
+}
+
+.vuota { margin: 0; padding: 26px 18px; text-align: center; color: $slate-600; }
+.nota { margin: 0 8px; font-size: .82rem; color: $slate-600; }
+.avviso-errore { margin: 0; padding: 14px 16px; border-radius: 16px; background: #FDECEC; color: #A32020; }
+.scheletro { height: 76px; opacity: .6; }
+
+:focus-visible { outline: 3px solid $viola-l; outline-offset: 2px; }
+
+@include pagina-telefono;
